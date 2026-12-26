@@ -2,9 +2,17 @@ FROM node:22-alpine AS base
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
+ENV NEXT_TELEMETRY_DISABLED=1
+# Prefer IPv4 so npm/corepack downloads do not fail on IPv6-only container DNS.
+ENV NODE_OPTIONS="--dns-result-order=ipv4first"
 
+# Install pnpm with npm instead of Corepack: npm retries slow/failed downloads.
 RUN apk add --no-cache libc6-compat \
-	&& corepack enable
+	&& npm install -g pnpm@12.15.0 \
+		--fetch-retries=5 \
+		--fetch-retry-mintimeout=2000 \
+		--fetch-retry-maxtimeout=60000 \
+	&& pnpm --version
 
 WORKDIR /app
 

@@ -5,11 +5,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   IconArrowLeft,
-  IconBriefcase,
-  IconBuilding,
-  IconCalendar,
-  IconCircleCheck,
-  IconId,
   IconRefresh,
   IconTicket,
   IconUser,
@@ -19,10 +14,7 @@ import { Alert } from "@/components/wensity/alert";
 import { Badge } from "@/components/wensity/badge";
 import { Button } from "@/components/wensity/button";
 import { Card } from "@/components/wensity/card";
-import {
-  EmptyState,
-  EmptyStateIllustration,
-} from "@/components/wensity/empty-state";
+import { EmptyState } from "@/components/wensity/empty-state";
 import { useEntry } from "@/hooks/entries/queries/useEntry";
 import { FetchJsonError } from "@/lib/fetch-json";
 import type { RaffleEntryDetail } from "@/types/entry";
@@ -69,32 +61,19 @@ function VerificationShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="flex flex-1 items-start justify-center px-4 pb-10 sm:items-center sm:px-6">
-        <div className="w-full max-w-xl space-y-4">{children}</div>
+        <div className="w-full max-w-xl">{children}</div>
       </main>
-
-      <footer className="px-4 pb-6 text-center text-[11px] text-[var(--muted-foreground)]">
-        Casino Plus · Raffle Draw 2026 · Entry verification
-      </footer>
     </div>
   );
 }
 
-function DetailField({
-  icon,
-  label,
-  value,
-}: {
-  icon: ReactNode;
-  label: string;
-  value: string;
-}) {
+function DetailRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[var(--primitive-radius-control)] border border-[var(--border)] bg-[var(--muted)]/50 p-3.5">
-      <dt className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
-        <span className="text-[var(--brand-red)] [&_svg]:size-3.5">{icon}</span>
+    <div className="flex items-start justify-between gap-4 py-3">
+      <dt className="shrink-0 text-xs font-medium text-[var(--muted-foreground)]">
         {label}
       </dt>
-      <dd className="mt-1.5 text-sm font-semibold break-words text-[var(--foreground)]">
+      <dd className="min-w-0 text-right text-sm font-semibold break-words text-[var(--foreground)]">
         {value || "—"}
       </dd>
     </div>
@@ -104,18 +83,14 @@ function DetailField({
 function VerifiedEntryCard({ entry }: { entry: RaffleEntryDetail }) {
   return (
     <Card className="overflow-hidden">
-      <div className="h-1.5 w-full bg-[linear-gradient(90deg,var(--brand-red),var(--brand-gold))]" />
       <div className="p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex justify-center">
           <Badge variant="success" dot>
             Verified raffle entry
           </Badge>
-          <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--muted-foreground)]">
-            Official record
-          </span>
         </div>
 
-        <div className="mt-6 flex flex-col items-center text-center">
+        <div className="mt-5 flex flex-col items-center text-center">
           {entry.photoDataUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -138,42 +113,17 @@ function VerifiedEntryCard({ entry }: { entry: RaffleEntryDetail }) {
           <h1 className="mt-3 text-2xl font-bold break-words text-[var(--foreground)]">
             {entry.fullName}
           </h1>
-          <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-            {[entry.position, entry.department].filter(Boolean).join(" · ") ||
-              "Casino Plus employee"}
-          </p>
         </div>
 
-        <dl className="mt-6 grid gap-3 sm:grid-cols-2">
-          <DetailField
-            icon={<IconId />}
-            label="Employee ID"
-            value={entry.employeeId}
-          />
-          <DetailField
-            icon={<IconCalendar />}
+        <dl className="mt-6 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+          <DetailRow label="Employee ID" value={entry.employeeId} />
+          <DetailRow label="Department" value={entry.department} />
+          <DetailRow label="Position" value={entry.position} />
+          <DetailRow
             label="Registered"
             value={formatDateTime(entry.createdAt)}
           />
-          <DetailField
-            icon={<IconBuilding />}
-            label="Department"
-            value={entry.department}
-          />
-          <DetailField
-            icon={<IconBriefcase />}
-            label="Position"
-            value={entry.position}
-          />
         </dl>
-
-        <Alert
-          className="mt-6"
-          variant="success"
-          title="Entry is officially registered"
-          description="This employee is joined in the Casino Plus Raffle Draw 2026. Keep the printed ticket for the draw."
-          icon={<IconCircleCheck />}
-        />
       </div>
     </Card>
   );
@@ -187,18 +137,10 @@ export function EntryVerificationView({ entryId }: { entryId: string }) {
   if (numericId === null) {
     return (
       <VerificationShell>
-        <Card>
-          <EmptyState
-            className="py-12"
-            icon={
-              <EmptyStateIllustration>
-                <IconTicket className="size-8" stroke={1.5} />
-              </EmptyStateIllustration>
-            }
-            title="Invalid verification link"
-            description="This link does not contain a valid raffle entry number. Scan the QR code printed on the ticket again."
-          />
-        </Card>
+        <EmptyState
+          icon={<IconTicket className="size-8 text-[var(--muted-foreground)]" />}
+          title="Invalid verification link"
+        />
       </VerificationShell>
     );
   }
@@ -206,14 +148,12 @@ export function EntryVerificationView({ entryId }: { entryId: string }) {
   if (isPending) {
     return (
       <VerificationShell>
-        <Card>
-          <div className="flex flex-col items-center justify-center gap-3 px-6 py-20 text-center">
-            <span className="size-8 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--brand-red)]" />
-            <p className="text-sm text-[var(--muted-foreground)]">
-              Verifying raffle entry…
-            </p>
-          </div>
-        </Card>
+        <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
+          <span className="size-8 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--brand-red)]" />
+          <p className="text-sm text-[var(--muted-foreground)]">
+            Verifying raffle entry…
+          </p>
+        </div>
       </VerificationShell>
     );
   }
@@ -224,47 +164,37 @@ export function EntryVerificationView({ entryId }: { entryId: string }) {
 
     return (
       <VerificationShell>
-        <Card>
-          {isNotFound ? (
-            <EmptyState
-              className="py-12"
-              icon={
-                <EmptyStateIllustration>
-                  <IconTicket className="size-8" stroke={1.5} />
-                </EmptyStateIllustration>
-              }
-              title="Entry not found"
-              description="This QR code does not match a registered raffle entry. Ask the registration desk to check the ticket."
-            />
-          ) : (
-            <div className="p-5 sm:p-6">
-              <Alert
-                variant="error"
-                title="Unable to verify this entry"
-                description={
-                  error instanceof Error
-                    ? error.message
-                    : "The raffle entry could not be loaded."
+        {isNotFound ? (
+          <EmptyState
+            icon={
+              <IconTicket className="size-8 text-[var(--muted-foreground)]" />
+            }
+            title="Entry not found"
+          />
+        ) : (
+          <Alert
+            variant="error"
+            title="Unable to verify this entry"
+            description={
+              error instanceof Error
+                ? error.message
+                : "The raffle entry could not be loaded."
+            }
+            action={
+              <Button
+                size="sm"
+                variant="outline"
+                loading={isFetching}
+                onClick={() => void refetch()}
+                leftIcon={
+                  isFetching ? undefined : <IconRefresh aria-hidden="true" />
                 }
-                action={
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    loading={isFetching}
-                    onClick={() => void refetch()}
-                    leftIcon={
-                      isFetching ? undefined : (
-                        <IconRefresh aria-hidden="true" />
-                      )
-                    }
-                  >
-                    Retry
-                  </Button>
-                }
-              />
-            </div>
-          )}
-        </Card>
+              >
+                Retry
+              </Button>
+            }
+          />
+        )}
       </VerificationShell>
     );
   }
@@ -272,9 +202,6 @@ export function EntryVerificationView({ entryId }: { entryId: string }) {
   return (
     <VerificationShell>
       <VerifiedEntryCard entry={data} />
-      <p className="text-center text-xs text-[var(--muted-foreground)]">
-        Scanned from a printed raffle ticket · Verification is read-only
-      </p>
     </VerificationShell>
   );
 }

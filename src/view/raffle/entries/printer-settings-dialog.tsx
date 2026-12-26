@@ -3,14 +3,11 @@
 import { useState } from "react";
 import {
   IconCheck,
-  IconCircleCheck,
-  IconInfoCircle,
   IconPencil,
   IconPlus,
   IconPrinter,
   IconRefresh,
   IconTrash,
-  IconX,
 } from "@tabler/icons-react";
 
 import { Alert } from "@/components/wensity/alert";
@@ -20,7 +17,6 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -29,8 +25,8 @@ import { useCreatePrinter } from "@/hooks/printers/mutations/useCreatePrinter";
 import { useDeletePrinter } from "@/hooks/printers/mutations/useDeletePrinter";
 import { useUpdatePrinter } from "@/hooks/printers/mutations/useUpdatePrinter";
 import { usePrinters } from "@/hooks/printers/queries/usePrinters";
-import type { RafflePrinter } from "@/types/printer";
 import { cn } from "@/lib/utils";
+import type { RafflePrinter } from "@/types/printer";
 
 const INPUT_CLASS =
   "h-[var(--primitive-control-height-md)] w-full rounded-[var(--primitive-radius-control)] border border-[var(--border)] bg-[var(--primitive-field-face)] px-3 text-sm text-[var(--foreground)] shadow-[var(--primitive-shadow-drop)] outline-none transition placeholder:text-[var(--primitive-text-placeholder)] focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[var(--primitive-ring)]/25";
@@ -60,9 +56,7 @@ export function PrinterSettingsDialog({
   const [rowError, setRowError] = useState<string | null>(null);
 
   const printers = printersQuery.data?.printers ?? [];
-  const activePrinter = printersQuery.data?.activePrinter ?? null;
-  const isRowBusy =
-    updatePrinter.isPending || deletePrinter.isPending;
+  const isRowBusy = updatePrinter.isPending || deletePrinter.isPending;
 
   async function handleAdd(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -148,13 +142,8 @@ export function PrinterSettingsDialog({
         accessibilityTitle="Printer settings"
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto"
       >
-        <DialogHeader className="pr-12">
+        <DialogHeader>
           <DialogTitle>Printers</DialogTitle>
-          <DialogDescription>
-            Add the Windows printer name and choose which one tickets are sent
-            to. The server must be running on this Windows PC with the printer
-            installed.
-          </DialogDescription>
         </DialogHeader>
 
         <DialogBody className="space-y-5">
@@ -189,29 +178,22 @@ export function PrinterSettingsDialog({
                 Add printer
               </Button>
             </div>
-            <p className="text-xs leading-5 text-[var(--muted-foreground)]">
-              Type the name exactly as shown in Windows Settings →
-              Bluetooth &amp; devices → Printers &amp; scanners. The first
-              printer added becomes active automatically.
+            <p className="text-xs text-[var(--muted-foreground)]">
+              Use the exact name from Windows Printers &amp; scanners.
             </p>
             {formError ? (
-              <Alert variant="error" title="Could not add printer" description={formError} />
+              <Alert
+                variant="error"
+                title="Could not add printer"
+                description={formError}
+              />
             ) : null}
           </form>
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
-                Saved printers
-              </h3>
-              {printers.length > 0 ? (
-                <span className="text-xs text-[var(--muted-foreground)]">
-                  {activePrinter
-                    ? `Active: ${activePrinter.name}`
-                    : "No active printer"}
-                </span>
-              ) : null}
-            </div>
+            <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
+              Saved printers
+            </h3>
 
             {rowError ? (
               <Alert
@@ -251,9 +233,6 @@ export function PrinterSettingsDialog({
                 <IconPrinter className="mx-auto size-6 text-[var(--muted-foreground)]" />
                 <p className="mt-2 text-sm font-medium text-[var(--foreground)]">
                   No printers saved yet
-                </p>
-                <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-                  Add the printer name above to start printing tickets.
                 </p>
               </div>
             ) : (
@@ -324,17 +303,11 @@ export function PrinterSettingsDialog({
                             <p className="break-words text-sm font-semibold text-[var(--foreground)]">
                               {printer.name}
                             </p>
-                            <div className="mt-1 flex items-center gap-2">
-                              {isActive ? (
-                                <Badge variant="success" dot>
-                                  Active
-                                </Badge>
-                              ) : (
-                                <span className="text-[11px] text-[var(--muted-foreground)]">
-                                  Not active
-                                </span>
-                              )}
-                            </div>
+                            {isActive ? (
+                              <Badge variant="success" dot className="mt-1">
+                                Active
+                              </Badge>
+                            ) : null}
                           </div>
 
                           <div className="flex items-center gap-1">
@@ -389,24 +362,10 @@ export function PrinterSettingsDialog({
               </ul>
             )}
           </div>
-
-          <Alert
-            variant="info"
-            title="How printing works"
-            description="On scan or reprint, the server builds the ticket PDF and sends it straight to the active printer. Paper size is fixed in the app to Roll Paper 100 × 400 mm. No Chrome print dialog is used."
-            icon={<IconInfoCircle />}
-          />
-
-          <p className="flex items-start gap-2 text-xs leading-5 text-[var(--muted-foreground)]">
-            <IconCircleCheck className="mt-0.5 size-4 shrink-0 text-[var(--primitive-success)]" />
-            If a printer is deleted while active, no printer will be selected
-            until you set another one.
-          </p>
         </DialogBody>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            <IconX aria-hidden="true" />
             Close
           </Button>
         </DialogFooter>

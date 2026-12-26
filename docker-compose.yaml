@@ -3,6 +3,9 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      # Use the host network during build so registry downloads work even when
+      # the default Docker bridge has broken DNS.
+      network: host
     container_name: raffle-draw
     restart: unless-stopped
     env_file:

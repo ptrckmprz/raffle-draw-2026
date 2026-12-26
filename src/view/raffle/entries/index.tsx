@@ -10,7 +10,6 @@ import {
   IconRefresh,
   IconSearch,
   IconTicket,
-  IconUsers,
   IconX,
 } from "@tabler/icons-react";
 
@@ -98,8 +97,6 @@ export function EntriesView() {
 
   const isScanLocked = registerEntry.isPending || printStatus === "preparing";
 
-  const rangeStart = total === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
-  const rangeEnd = Math.min(currentPage * PAGE_SIZE, total);
   const exportHref = `/api/entries/export${
     debouncedSearch
       ? `?search=${encodeURIComponent(debouncedSearch)}`
@@ -203,9 +200,6 @@ export function EntriesView() {
               <p className="truncate font-[family-name:var(--font-display)] text-xl leading-none tracking-[0.055em] text-[var(--foreground)] sm:text-2xl">
                 Raffle Draw 2026
               </p>
-              <p className="mt-1 hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--muted-foreground)] sm:block">
-                Employee registration
-              </p>
             </div>
           </div>
 
@@ -261,7 +255,7 @@ export function EntriesView() {
           </section>
 
           <section aria-label="Raffle entries" className="space-y-4">
-            <div className="flex flex-col gap-4 rounded-[calc(var(--primitive-radius-surface)*1.1)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--primitive-shadow-raised)] sm:p-5 xl:flex-row xl:items-center xl:justify-between">
+            <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
               <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:items-center">
                 <div className="relative w-full sm:max-w-sm">
                   <IconSearch
@@ -302,31 +296,16 @@ export function EntriesView() {
                   ) : null}
                 </div>
 
-                <p className="flex shrink-0 items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
-                  <IconUsers
-                    aria-hidden="true"
-                    className="size-4 text-[var(--muted-foreground)]"
-                  />
+                <p className="shrink-0 text-xs text-[var(--muted-foreground)]">
                   <span className="font-semibold tabular-nums text-[var(--foreground)]">
                     {total.toLocaleString()}
                   </span>
-                  {total === 1 ? "entry" : "entries"}
+                  {total === 1 ? " entry" : " entries"}
                   {debouncedSearch ? " found" : ""}
                 </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="inline-flex h-8 items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--muted)] px-3 text-[11px] font-medium text-[var(--muted-foreground)]"
-                  title="The list refreshes automatically every 5 seconds while this tab is visible."
-                >
-                  <span className="relative flex size-1.5">
-                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-50" />
-                    <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
-                  </span>
-                  Auto-refresh · 5s
-                </span>
-
                 <Button
                   variant="outline"
                   size="sm"
@@ -383,23 +362,21 @@ export function EntriesView() {
             ) : null}
 
             {entriesError && entries.length === 0 ? (
-              <div className="rounded-[calc(var(--primitive-radius-surface)*1.1)] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--primitive-shadow-raised)] sm:p-5">
-                <Alert
-                  variant="error"
-                  title="Unable to load raffle entries"
-                  description={entriesError}
-                  action={
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      loading={entriesQuery.isFetching}
-                      onClick={() => void entriesQuery.refetch()}
-                    >
-                      Try again
-                    </Button>
-                  }
-                />
-              </div>
+              <Alert
+                variant="error"
+                title="Unable to load raffle entries"
+                description={entriesError}
+                action={
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    loading={entriesQuery.isFetching}
+                    onClick={() => void entriesQuery.refetch()}
+                  >
+                    Try again
+                  </Button>
+                }
+              />
             ) : (
               <>
                 <Table
@@ -474,11 +451,6 @@ export function EntriesView() {
                               debouncedSearch
                                 ? "No entries match your search"
                                 : "No raffle entries yet"
-                            }
-                            description={
-                              debouncedSearch
-                                ? `Nothing matched “${debouncedSearch}”. Try a name, employee ID, department, or raffle number.`
-                                : "Tap an employee's ID to register the first entry and print its ticket."
                             }
                             action={
                               debouncedSearch ? (
@@ -568,21 +540,8 @@ export function EntriesView() {
                   </TableBody>
                 </Table>
 
-                <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs text-[var(--muted-foreground)]">
-                    Showing{" "}
-                    <span className="font-semibold tabular-nums text-[var(--foreground)]">
-                      {rangeStart}–{rangeEnd}
-                    </span>{" "}
-                    of{" "}
-                    <span className="font-semibold tabular-nums text-[var(--foreground)]">
-                      {total.toLocaleString()}
-                    </span>{" "}
-                    {total === 1 ? "entry" : "entries"}
-                    {isRefreshing && !isInitialLoading ? " · Updating…" : ""}
-                  </p>
-
-                  {totalPages > 1 ? (
+                {totalPages > 1 ? (
+                  <div className="mt-4 flex justify-end">
                     <Pagination
                       variant="with-first-last"
                       size="sm"
@@ -590,17 +549,13 @@ export function EntriesView() {
                       totalPages={totalPages}
                       onPageChange={setPage}
                     />
-                  ) : null}
-                </div>
+                  </div>
+                ) : null}
               </>
             )}
           </section>
         </div>
       </main>
-
-      <footer className="mx-auto w-full max-w-7xl px-4 pb-6 text-center text-[11px] text-[var(--muted-foreground)] sm:px-6 lg:px-8">
-        Casino Plus · Raffle Draw 2026 · Internal use
-      </footer>
 
       <TicketDialog
         ticket={ticket}
