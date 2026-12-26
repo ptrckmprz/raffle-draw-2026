@@ -5,7 +5,7 @@ import path from "path";
 import PDFDocument from "pdfkit";
 
 import type { PrintableRaffleEntry } from "@/types/entry";
-import { formatDateTime } from "@/utils/format-date";
+import { TICKET_STUB_LABELS } from "@/utils/ticket-stubs";
 
 const MM_TO_PT = 72 / 25.4;
 
@@ -14,6 +14,11 @@ const PAGE_WIDTH = mmToPt(78);
 const PAGE_HEIGHT = mmToPt(160);
 const MARGIN = mmToPt(4);
 const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
+
+const QR_SIZE_MM = 28;
+const QR_TOP_MM = 33;
+const STUB_TOP_MM = 102;
+const STUB_HEIGHT_MM = 18;
 
 function mmToPt(mm: number): number {
   return mm * MM_TO_PT;
@@ -98,13 +103,13 @@ export async function buildTicketPdf(
         align: "left",
       });
 
-    centeredText(`#${entry.raffleNo}`, mmToPt(16), 38);
+    centeredText(`#${entry.raffleNo}`, mmToPt(14), 34);
 
-    dashedLine(mmToPt(32));
+    dashedLine(mmToPt(30));
 
-    const qrSize = mmToPt(42);
+    const qrSize = mmToPt(QR_SIZE_MM);
     const qrX = (PAGE_WIDTH - qrSize) / 2;
-    const qrY = mmToPt(35);
+    const qrY = mmToPt(QR_TOP_MM);
 
     doc
       .save()
@@ -125,17 +130,28 @@ export async function buildTicketPdf(
       height: qrSize,
     });
 
-    dashedLine(mmToPt(83));
+    dashedLine(mmToPt(64));
 
-    centeredText(entry.fullName.toUpperCase(), mmToPt(88), 10);
-    centeredText(`EMPLOYEE ID: ${entry.employeeId}`, mmToPt(102), 9);
-    centeredText(`DEPARTMENT: ${entry.department || "—"}`, mmToPt(112), 9);
-    centeredText(`POSITION: ${entry.position || "—"}`, mmToPt(122), 9);
+    centeredText(entry.fullName.toUpperCase(), mmToPt(66), 10);
+    centeredText(`EMPLOYEE ID: ${entry.employeeId}`, mmToPt(77), 9);
+    centeredText(`DEPARTMENT: ${entry.department || "—"}`, mmToPt(86), 9);
+    centeredText(`POSITION: ${entry.position || "—"}`, mmToPt(95), 9);
 
-    dashedLine(mmToPt(138));
+    dashedLine(mmToPt(STUB_TOP_MM));
 
-    centeredText(formatDateTime(entry.createdAt), mmToPt(143), 8);
-    centeredText("GOOD LUCK!", mmToPt(152), 11);
+    TICKET_STUB_LABELS.forEach((label, index) => {
+      const stubTop = STUB_TOP_MM + index * STUB_HEIGHT_MM;
+
+      if (index > 0) {
+        dashedLine(mmToPt(stubTop));
+      }
+
+      centeredText(label, mmToPt(stubTop + 7), 10);
+    });
+
+    dashedLine(
+      mmToPt(STUB_TOP_MM + TICKET_STUB_LABELS.length * STUB_HEIGHT_MM),
+    );
 
     doc.end();
   });

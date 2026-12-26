@@ -11,7 +11,7 @@ Employee raffle registration for Casino Plus: scan an RFID card, save the entry,
 - Printer names stored in the database (`raffle_printers`) and managed from the header **Printer** dialog
 - Searchable, sortable, paginated entry list
 - Auto-refreshing list every 5 seconds plus a manual **Refresh** button
-- Printable ticket with QR verification code
+- Printable 78 × 160 mm ticket with QR verification code and three stubs
 - Read-only QR verification page at `/verify/[id]`
 - Excel export of the current search results
 
