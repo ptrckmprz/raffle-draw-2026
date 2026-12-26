@@ -15,6 +15,10 @@ export type RaffleEntryDetail = RaffleEntry & {
   qrCodeDataUrl: string;
 };
 
+export type PrintableRaffleEntry = RaffleEntry & {
+  qrCodeDataUrl: string;
+};
+
 export type RegisterEntryResult = {
   entry: RaffleEntryDetail;
   alreadyRegistered: boolean;

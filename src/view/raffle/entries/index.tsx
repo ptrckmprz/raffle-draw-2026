@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { useState } from "react";
 import {
+  IconChevronDown,
   IconChevronRight,
   IconFileSpreadsheet,
-  IconHelpCircle,
   IconPrinter,
   IconRefresh,
   IconSearch,
@@ -31,18 +31,18 @@ import {
 } from "@/components/wensity/table";
 import { useRegisterEntry } from "@/hooks/entries/mutations/useRegisterEntry";
 import { useEntries } from "@/hooks/entries/queries/useEntries";
+import { usePrinters } from "@/hooks/printers/queries/usePrinters";
 import type { RaffleEntryDetail } from "@/types/entry";
 import { formatEntryDate, formatEntryTime } from "@/utils/format-date";
 import type { EntrySortField, SortOrder } from "@/validations/entry";
 
 import { EntryDetailsDialog } from "./entry-details-dialog";
-import { PrinterGuideDialog } from "./printer-guide-dialog";
+import { PrinterSettingsDialog } from "./printer-settings-dialog";
 import {
   TicketDialog,
   type TicketDialogMode,
   type TicketDialogState,
 } from "./ticket-dialog";
-import { TicketPrintPortal } from "./ticket-print-portal";
 import { useDebouncedValue } from "./use-debounced-value";
 import { useKeyboardScan } from "./use-keyboard-scan";
 import { useTicketPrint } from "./use-ticket-print";
@@ -58,7 +58,7 @@ export function EntriesView() {
   const [order, setOrder] = useState<SortOrder>("desc");
   const [ticket, setTicket] = useState<TicketDialogState | null>(null);
   const [selectedEntryId, setSelectedEntryId] = useState<number | null>(null);
-  const [printerGuideOpen, setPrinterGuideOpen] = useState(false);
+  const [printerSettingsOpen, setPrinterSettingsOpen] = useState(false);
 
   const debouncedSearch = useDebouncedValue(
     searchInput.trim(),
@@ -66,8 +66,15 @@ export function EntriesView() {
   );
 
   const registerEntry = useRegisterEntry();
-  const { printJob, printStatus, printTicket, resetPrintStatus } =
-    useTicketPrint();
+  const printersQuery = usePrinters();
+  const activePrinter = printersQuery.data?.activePrinter ?? null;
+  const {
+    printStatus,
+    printError,
+    printedPrinterName,
+    printTicket,
+    resetPrintStatus,
+  } = useTicketPrint();
 
   const entriesQuery = useEntries({
     search: debouncedSearch,
@@ -134,7 +141,7 @@ export function EntriesView() {
     enabled:
       ticket === null &&
       selectedEntryId === null &&
-      !printerGuideOpen &&
+      !printerSettingsOpen &&
       !isScanLocked,
     onScan: (code) => {
       void handleScan(code);
@@ -205,13 +212,20 @@ export function EntriesView() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setPrinterGuideOpen(true)}
+            onClick={() => setPrinterSettingsOpen(true)}
             leftIcon={<IconPrinter aria-hidden="true" />}
-            rightIcon={<IconHelpCircle aria-hidden="true" />}
-            className="shrink-0"
+            rightIcon={<IconChevronDown aria-hidden="true" />}
+            className="min-w-0 max-w-[60%] sm:max-w-xs"
+            aria-label="Printer settings"
           >
-            <span className="hidden md:inline">Printer:&nbsp;</span>
-            Windows default
+            <span className="min-w-0 truncate">
+              <span className="hidden md:inline">Printer: </span>
+              {printersQuery.isPending
+                ? "Loading…"
+                : printersQuery.isError
+                  ? "Printer settings unavailable"
+                  : (activePrinter?.name ?? "No printer selected")}
+            </span>
           </Button>
         </div>
       </header>
@@ -591,6 +605,9 @@ export function EntriesView() {
       <TicketDialog
         ticket={ticket}
         printStatus={printStatus}
+        printError={printError}
+        printedPrinterName={printedPrinterName}
+        printerName={activePrinter?.name ?? null}
         onClose={handleCloseTicket}
         onReprint={handleTicketReprint}
       />
@@ -601,12 +618,10 @@ export function EntriesView() {
         onReprint={handleReprintFromDetails}
       />
 
-      <PrinterGuideDialog
-        open={printerGuideOpen}
-        onOpenChange={setPrinterGuideOpen}
+      <PrinterSettingsDialog
+        open={printerSettingsOpen}
+        onOpenChange={setPrinterSettingsOpen}
       />
-
-      <TicketPrintPortal entry={printJob?.entry ?? null} />
     </div>
   );
 }

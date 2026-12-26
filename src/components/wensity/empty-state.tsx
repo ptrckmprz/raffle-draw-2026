@@ -57,7 +57,7 @@ export function EmptyState({
         </motion.div>
       )}
       <div className="flex flex-col items-center gap-1.5">
-        <p className="font-[family-name:var(--primitive-font-display)] text-[15px] font-semibold tracking-[-0.01em] text-[var(--foreground)]">
+        <p className="font-[family-name:var(--font-sans)] text-[15px] font-semibold text-[var(--foreground)]">
           {title}
         </p>
         {description && (

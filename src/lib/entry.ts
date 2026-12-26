@@ -7,6 +7,7 @@ import { getRaffleDb } from "@/lib/raffle-db";
 import { buildQrCodeDataUrl } from "@/lib/ticket";
 import type { PaginatedResponse } from "@/types/api";
 import type {
+  PrintableRaffleEntry,
   RaffleEntry,
   RaffleEntryDetail,
   RegisterEntryResult,
@@ -175,6 +176,24 @@ async function buildEntryDetail(
   return {
     ...entry,
     photoDataUrl,
+    qrCodeDataUrl: await buildQrCodeDataUrl(entry.id, appUrl),
+  };
+}
+
+export async function getEntryForPrint(
+  id: number,
+  appUrl: string,
+): Promise<PrintableRaffleEntry | null> {
+  const row = await findEntryRowById(id);
+
+  if (!row) {
+    return null;
+  }
+
+  const entry = mapEntryRow(row);
+
+  return {
+    ...entry,
     qrCodeDataUrl: await buildQrCodeDataUrl(entry.id, appUrl),
   };
 }

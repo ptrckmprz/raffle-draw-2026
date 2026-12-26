@@ -1,19 +1,19 @@
 # Casino Plus Raffle Draw 2026
 
-Employee raffle registration for Casino Plus: scan an RFID card, save the entry, print the ticket to the Windows default printer, search the entry list, and verify printed tickets by QR code.
+Employee raffle registration for Casino Plus: scan an RFID card, save the entry, print the ticket to a selected Windows printer, search the entry list, and verify printed tickets by QR code.
 
 ## Features
 
 - RFID scan-and-register on `/` with immediate ticket printing — staff just tap the employee ID; no input needs to be selected or clicked
 - Global keyboard-wedge capture that pauses while dialogs are open and leaves normal typing in the search box untouched
 - Duplicate-registration protection; repeated scans open the existing ticket instead of creating another entry
+- Server-side silent printing: the server builds a 78 × 160 mm ticket PDF and sends it straight to the selected Windows printer — no Chrome print dialog
+- Printer names stored in the database (`raffle_printers`) and managed from the header **Printer** dialog
 - Searchable, sortable, paginated entry list
 - Auto-refreshing list every 5 seconds plus a manual **Refresh** button
-- Printable 78 × 160 mm ticket with QR verification code
+- Printable ticket with QR verification code
 - Read-only QR verification page at `/verify/[id]`
 - Excel export of the current search results
-- Agentless silent printing through Chrome kiosk printing to the Windows default printer
-- Standalone Next.js production build for a small Linux deployment
 
 ## Stack
 
@@ -21,8 +21,8 @@ Employee raffle registration for Casino Plus: scan an RFID card, save the entry,
 - Tailwind CSS 4 with the Wensity component system (`src/components/wensity/`)
 - TanStack Query v5 for client data, Zod for request validation
 - `mysql2/promise` for EMS (read-only) and the raffle database
-- `qrcode` for ticket QR codes and `exceljs` for exports
-- No Prisma and no server-side printing dependency
+- `qrcode` for ticket QR codes, `pdfkit` for the ticket PDF, `pdf-to-printer` for Windows printing, and `exceljs` for exports
+- No Prisma
 
 ## Project structure
 
@@ -33,8 +33,8 @@ src/
 ├── app/                 # Pages and API route handlers
 ├── components/wensity/  # Wensity design system primitives
 ├── contexts/
-├── hooks/entries/       # TanStack queries and mutations
-├── lib/                 # DB pools, entry service, EMS lookup, QR, Excel
+├── hooks/               # TanStack queries and mutations (entries, printers)
+├── lib/                 # DB pools, entry service, EMS lookup, QR, PDF, printing, Excel
 ├── providers/           # QueryProvider
 ├── types/               # Shared DTOs
 ├── utils/               # Pure formatting helpers
@@ -49,22 +49,28 @@ Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
 | Variable | Purpose |
 | --- | --- |
 | `PORT` | App port, used by the server. The example uses `3033`. |
-| `DATABASE_URL` | Raffle database URL: `mysql://user:password@host:3306/raffle_draw`. The app writes only to `raffle_entries` here. |
+| `DATABASE_URL` | Raffle database URL: `mysql://user:password@host:3306/raffle_draw`. The app writes to `raffle_entries` and `raffle_printers` here. |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_ROOT`, `DB_PASSWORD` | Fallback raffle database settings used when `DATABASE_URL` is not set. |
 | `EMS_DATABASE_URL` | EMS database URL: `mysql://user:password@host:3306/emsdb`. Used only for `SELECT` employee lookups. |
 | `APP_URL` | Public URL of the app, used in ticket QR links. Must be reachable by phones on the same network. Falls back to the request origin if omitted. |
+
+Printer names are **not** environment variables anymore. Add them in the app or directly in the `raffle_printers` table.
 
 URL credentials and database names containing reserved characters must be percent-encoded.
 
 ## Database
 
-Apply the schema from `database/1.sql` to the raffle database:
+Apply the schema files to the raffle database:
 
 ```bash
 mysql -h <raffle-db-host> -u <user> -p <raffle-database-name> < database/1.sql
+mysql -h <raffle-db-host> -u <user> -p <raffle-database-name> < database/2_raffle_printers.sql
 ```
 
-This creates the single `raffle_entries` table. The old `tb_draw` table is not used or modified. EMS tables are never written by this app.
+- `1.sql` creates `raffle_entries`. The old `tb_draw` table is not used or modified.
+- `2_raffle_printers.sql` creates `raffle_printers` (`id`, `name`, `is_active`, timestamps). At most one printer is active; the active row is the Windows printer used for printing. EMS tables are never written by this app.
+
+Existing installations only need to run `2_raffle_printers.sql`.
 
 ## Development
 
@@ -73,7 +79,7 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3033` (or the `PORT` in your `.env`). On the Windows PC use the server's LAN address, for example `http://192.168.66.214:3033`.
+Open `http://localhost:3033` (or the `PORT` in your `.env`). On the Windows PC use `http://localhost:3033` or the PC's LAN address.
 
 Quality checks:
 
@@ -83,68 +89,54 @@ pnpm exec tsc --noEmit
 pnpm build
 ```
 
-## Production — Linux standalone deployment
+Printing only works when the server runs on Windows (`pdf-to-printer` uses Windows printers). On macOS/Linux the rest of the app works, and a print attempt returns a clear "Printing requires the server to run on Windows" error.
 
-`next.config.ts` sets `output: "standalone"`. `pnpm build` creates `.next/standalone`, and the `postbuild` script copies `public/` and `.next/static/` into it and removes any `.env` files Next copied so secrets are not shipped.
+## Production — Windows PC
 
-Deploy `.next/standalone` to the Linux server, then start it with runtime environment variables:
+The app and printer run on the same Windows PC. Nothing needs to be installed on the printer besides its normal Windows driver.
 
-```bash
-cd standalone
-HOSTNAME=0.0.0.0 PORT=3033 \
-  DATABASE_URL='mysql://user:password@raffle-db-host:3306/raffle_draw' \
-  EMS_DATABASE_URL='mysql://user:password@ems-db-host:3306/emsdb' \
-  APP_URL='http://192.168.66.214:3033' \
-  node server.js
+```bat
+pnpm install
+pnpm build
+set PORT=3033
+pnpm start
 ```
 
-The server does not need Chrome, CUPS, printer drivers, or any print agent. All printing happens in the browser on the Windows PC.
+Open `http://localhost:3033` in normal Chrome — no kiosk flags, policy, or print helper are needed. `pnpm build` also outputs `.next/standalone`; the `postbuild` script copies `public/` and `.next/static/` into it and removes any `.env` copies.
+
+Docker/Linux images cannot print to Windows printers. Use them only for UI/API work that does not print.
+
+## Printing on the Windows PC
+
+Printing is server-side: `POST /api/print` builds the ticket PDF with `pdfkit` and sends it to the active printer with `pdf-to-printer`.
+
+Setup once on the PC:
+
+1. Confirm the printer is installed and shows up in **Settings → Bluetooth & devices → Printers & scanners**. Note its exact name (for example `Tysso Thermal Receipt Printer`).
+2. Start the app on this PC (see above) and open it in Chrome.
+3. Click the **Printer** button in the app header, type the printer name exactly as shown in Windows, and click **Add printer**. The first printer added becomes active automatically. You can save several printers and use **Set active** to switch.
+4. Set the printer driver's paper size to the roll paper used for tickets. The app sends jobs with the fixed paper size `Roll Paper 100 x 400 mm` and scale `noscale` (defined as `PRINT_PAPER_SIZE` in `src/lib/printer.ts`); change that constant if the driver uses a different paper name.
+5. Scan an employee ID. The entry is saved, then the ticket prints without any Chrome dialog. Use **Reprint ticket** to send another copy.
+
+### If printing fails
+
+The ticket dialog shows the actual error. Check that:
+
+- the server is running on the same Windows PC as the printer and is not inside Docker/Linux;
+- the active printer name in the header **Printer** dialog matches Windows exactly (rename it in the dialog if not);
+- the printer is on, has paper, and its queue is not paused;
+- the paper size in the printer driver matches `Roll Paper 100 x 400 mm`.
+
+To change printers, open **Printer** in the header, add the new name, and click **Set active**. Deleting the active printer leaves no printer selected until another is set.
+
+Limitations:
+
+- The server confirms the job was sent to the Windows print queue, not that paper physically came out. Use **Reprint ticket** if needed.
+- The app is intended for one Windows PC. Phones on the LAN can scan QR codes to verify entries, but printing always happens on the PC running the server.
 
 ## Scanning on Windows
 
 The page does not use a visible scan input. It listens for keyboard-wedge input at the window level: when staff tap an employee ID, the scanner types the ID and presses Enter, and the app registers that entry. Scans are paused while a dialog is open, and normal typing in the search box is not treated as a scan. Pressing Enter in the search box leaves the field, so the next tap is captured immediately.
-
-## Printing on the Windows PC
-
-Printing is agentless: the app renders a print-only ticket and calls `window.print()`. Chrome, launched with `--kiosk-printing`, sends it directly to the Windows default printer without a dialog.
-
-```bat
-"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\raffle-kiosk" http://192.168.66.214:3033
-```
-
-Before the event:
-
-1. Set the raffle printer as the Windows default printer.
-2. Turn off **Let Windows manage my default printer**.
-3. Set the printer's default paper size to the roll size (ticket layout is 78 × 160 mm).
-4. Run the one-time helper from this repo on the Windows PC (PowerShell, no admin required):
-
-   ```bat
-   scripts\windows\setup-silent-printing.cmd -AppUrl "http://192.168.66.214:3033"
-   ```
-
-   It enables Chrome's `SilentPrintingEnabled` policy for the current user (Chrome 144+), sets `PrintHeaderFooter` to `0` so Chrome's printed date/title and URL/page-number headers and footers are removed, and creates a **Raffle Draw 2026** desktop shortcut with `--kiosk-printing` and a dedicated profile for older Chrome versions.
-5. Close every Chrome window and always open the app from the new desktop shortcut.
-
-Chrome's default header/footer (timestamp + page title at the top, URL + page number at the bottom) is a Chrome print setting, not part of the app's ticket markup. Re-run the setup helper if it appears; `chrome://policy` should show `PrintHeaderFooter` as false. When printing manually from the print preview, uncheck **Headers and footers** under **More settings**.
-
-See `print-guide.txt` for the printable instructions.
-
-### If Chrome still shows the Print button
-
-The app calls `window.print()` as soon as the scan is saved. The preview with a **Print** button is Chrome's own dialog; a web page cannot dismiss it. It means silent printing is not active on that PC:
-
-- Chrome was opened from a normal shortcut or an already-running Chrome window instead of the raffle shortcut. Close all Chrome windows and open the **Raffle Draw 2026** desktop shortcut.
-- On Chrome 144+, verify `chrome://policy` shows `SilentPrintingEnabled` as true. Re-run the setup helper if it is missing.
-- Check `chrome://version` for `--kiosk-printing` if you are using the shortcut on an older Chrome.
-
-If Windows policy changes are not allowed on that PC, the alternative is a local print helper/agent on the Windows machine, which bypasses the browser print dialog entirely.
-
-Limitations:
-
-- The browser cannot read or select the Windows default printer by name. Change printers in Windows; no app setting is required.
-- The browser cannot confirm that paper physically printed. The app reports that the ticket was sent; use **Reprint ticket** from an entry if needed.
-- Without `--kiosk-printing`, Chrome shows its normal print dialog.
 
 ## API
 
@@ -154,5 +146,10 @@ Limitations:
 | `POST` | `/api/entries` | Register by `{ "rfid": "..." }`. Returns `201` for a new entry, `200` with `alreadyRegistered: true` for an existing entry, `404` for an unknown card, `503` if EMS is unavailable. |
 | `GET` | `/api/entries/[id]` | Entry detail with photo (when EMS is available) and QR data URL. |
 | `GET` | `/api/entries/export` | Download `.xlsx` for the current `search` filter. |
+| `GET` | `/api/printers` | List saved printers and the active printer. |
+| `POST` | `/api/printers` | Add a printer by `{ "name": "..." }`. The first printer becomes active. `409` if the name already exists. |
+| `PATCH` | `/api/printers/[id]` | Rename and/or activate a printer with `{ "name"?: "...", "isActive"?: true }`. |
+| `DELETE` | `/api/printers/[id]` | Remove a printer. |
+| `POST` | `/api/print` | Print an entry by `{ "entryId": 12 }` to the active Windows printer. `400` if no active printer is configured, `503` if the server is not on Windows, `500` with the printer error if the job fails. |
 
 The application is intended for the internal event LAN and has no login, matching the previous setup. Do not expose it directly to the internet.

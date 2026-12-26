@@ -1,69 +1,51 @@
 CASINO PLUS RAFFLE DRAW 2026 — WINDOWS PRINTING GUIDE
 =====================================================
 
-The app runs on the Linux server and prints through Chrome on this Windows PC.
-No print agent or extra software is required. Silent printing always uses the
-Windows default printer on the PC that opens the app.
+The app and the printer run on the same Windows PC. The server builds the
+ticket PDF and sends it directly to the selected Windows printer. No Chrome
+kiosk flags, policies, or extra software are needed.
 
-1. SET THE DEFAULT PRINTER
-   Settings > Bluetooth & devices > Printers & scanners
-   Select the raffle printer > Set as default.
+1. RUN THE APP ON THE PRINTING PC
+   On the Windows PC that has the printer installed:
+     pnpm install
+     pnpm build
+     set PORT=3033
+     pnpm start
+   Open http://localhost:3033 in normal Chrome.
 
-2. STOP WINDOWS FROM CHANGING THE DEFAULT PRINTER
-   On the same Printers & scanners page, turn OFF:
-   "Let Windows manage my default printer"
+2. ADD THE PRINTER IN THE APP
+   Click the Printer button in the header.
+   Type the printer name exactly as Windows shows it, for example:
+     Tysso Thermal Receipt Printer
+   Click "Add printer". The first printer added becomes active automatically.
+   You can save several printers and use "Set active" to switch.
 
 3. SET THE PRINTER PAPER SIZE
-   Open the printer's Printing preferences and select the roll paper size used
-   by the raffle ticket. The ticket is designed for 78 x 160 mm.
+   In the printer's Printing preferences in Windows, select the roll paper
+   size used by the raffle ticket. The app sends jobs with paper size
+   "Roll Paper 100 x 400 mm" and scale "noscale" (PRINT_PAPER_SIZE in
+   src/lib/printer.ts). If your driver uses another paper name, update that
+   constant.
 
-4. ENABLE SILENT PRINTING ON THIS PC (RECOMMENDED ONE-TIME SETUP)
-   Run the setup script from the raffle-draw folder, replacing the URL if your
-   server uses a different address:
+4. TEST
+   Tap the employee ID with the scanner. The entry is saved and the ticket
+   should print immediately with no print preview. To print a copy again,
+   open the entry and choose "Reprint ticket".
 
-     scripts\windows\setup-silent-printing.cmd -AppUrl "http://192.168.66.214:3033"
-
-   It does three things for the current Windows user:
-   - Enables Chrome's SilentPrintingEnabled policy (Chrome 144 and later), so
-     Chrome's print preview closes automatically and prints to the default
-     printer.
-   - Disables Chrome's print headers and footers (PrintHeaderFooter = 0), so the
-     printed date/title at the top and the URL/page number at the bottom do not
-     appear on the ticket.
-   - Creates a "Raffle Draw 2026" desktop shortcut that also launches Chrome
-     with --kiosk-printing and a dedicated profile for older Chrome versions.
-
-   Close every Chrome window, then always open the app from the new desktop
-   shortcut.
-
-   Manual shortcut command (if you prefer not to use the script):
-
-   "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\raffle-kiosk" http://192.168.66.214:3033
-
-5. TEST
-   In the app, just tap the employee ID with the scanner. No input field
-   needs to be clicked; the page captures the scanner's typed ID and Enter
-   automatically. The ticket should print automatically right after the scan.
-   If Chrome's print preview appears with a "Print" button, silent printing is
-   not active. Close every Chrome window and open the app from the new desktop
-   shortcut again. With the policy enabled, chrome://policy should show
-   SilentPrintingEnabled = true and PrintHeaderFooter = false.
-
-   If the printed ticket still shows the date/title or the server URL/page
-   number, Chrome's headers and footers are still enabled. Re-run the setup
-   script, close every Chrome window, and open the app from the desktop shortcut
-   again. When printing manually from Chrome's preview, open "More settings" and
-   uncheck "Headers and footers".
-
-   If nothing prints, check the default printer, paper/queue, and power, then
-   click the entry in the app and choose "Reprint ticket".
+IF PRINTING FAILS
+   The ticket dialog shows the error message.
+   - Check the server is running on this Windows PC (not Docker/Linux).
+   - Open Printer in the header and confirm the active printer name matches
+     Windows exactly. Rename it there if needed.
+   - Check the printer is on, has paper, and its queue is not paused.
+   - Confirm the driver's paper size matches "Roll Paper 100 x 400 mm".
 
 NOTES
-- The browser cannot read the Windows default printer's name and cannot confirm
-  that paper physically came out. The app shows "Ticket sent to the default
-  printer" and keeps Reprint available.
-- To change printers, change the Windows default printer. No app setting needs
-  to be changed.
+- The app confirms the job was sent to the Windows print queue, not that
+  paper physically came out.
+- To change printers, add the new name in the Printer dialog and click
+  "Set active". Deleting the active printer leaves no printer selected until
+  another is set.
 - Bookmark for phones to verify printed ticket QR codes:
-  http://192.168.66.214:3033/verify/<entry-number>
+  http://<server-ip>:3033/verify/<entry-number>
   Set APP_URL on the server to the same base address.

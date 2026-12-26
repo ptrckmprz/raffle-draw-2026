@@ -34,6 +34,9 @@ export type TicketDialogState = {
 type TicketDialogProps = {
   ticket: TicketDialogState | null;
   printStatus: PrintStatus;
+  printError: string | null;
+  printedPrinterName: string | null;
+  printerName: string | null;
   onClose: () => void;
   onReprint: () => void;
 };
@@ -44,7 +47,7 @@ const MODE_COPY: Record<
 > = {
   new: {
     title: "Entry registered!",
-    description: "The raffle ticket is being sent to this PC's default printer.",
+    description: "The raffle ticket is being sent to the selected printer.",
     badge: "New entry",
     badgeVariant: "success",
   },
@@ -84,6 +87,9 @@ function SummaryRow({
 export function TicketDialog({
   ticket,
   printStatus,
+  printError,
+  printedPrinterName,
+  printerName,
   onClose,
   onReprint,
 }: TicketDialogProps) {
@@ -94,6 +100,8 @@ export function TicketDialog({
   const { entry, mode } = ticket;
   const copy = MODE_COPY[mode];
   const isPrinting = printStatus === "preparing";
+  const targetPrinter = printerName ?? "the selected printer";
+  const sentPrinter = printedPrinterName ?? printerName ?? "the printer";
 
   return (
     <Dialog
@@ -140,8 +148,8 @@ export function TicketDialog({
               {printStatus === "preparing" ? (
                 <Alert
                   variant="info"
-                  title="Sending to the default printer…"
-                  description="Printing silently when this PC is using Chrome kiosk printing."
+                  title={`Sending to ${targetPrinter}…`}
+                  description="The server is building the ticket PDF and sending it to the printer."
                   icon={<IconPrinter />}
                 />
               ) : null}
@@ -149,7 +157,7 @@ export function TicketDialog({
               {printStatus === "sent" ? (
                 <Alert
                   variant="success"
-                  title="Ticket sent to the default printer"
+                  title={`Ticket sent to ${sentPrinter}`}
                   description="Check the printer if no ticket comes out, then use Reprint ticket."
                   icon={<IconCircleCheck />}
                 />
@@ -158,8 +166,9 @@ export function TicketDialog({
               {printStatus === "error" ? (
                 <Alert
                   variant="error"
-                  title="Printing could not be started"
-                  description="Use Reprint ticket. If this keeps happening, check the default printer setup from the header."
+                  title="Printing failed"
+                  description={`${printError ?? "Unable to print the raffle ticket."} Open Printer settings in the header to check the printer, then use Reprint ticket.`}
+                  icon={<IconInfoCircle />}
                 />
               ) : null}
 
@@ -195,16 +204,17 @@ export function TicketDialog({
 
               <p className="flex gap-2 text-xs leading-5 text-[var(--muted-foreground)]">
                 <IconPrinter className="mt-0.5 size-4 shrink-0" />
-                Silent printing uses the Windows default printer. The browser
-                cannot confirm that paper physically came out of the printer.
+                Tickets print on the server directly to the selected Windows
+                printer. The app can confirm the job was sent, not that paper
+                physically came out.
               </p>
             </div>
           </div>
         </DialogBody>
 
         <DialogFooter className="sm:items-center">
-          <p className="mr-auto hidden text-xs text-[var(--muted-foreground)] sm:block">
-            This PC&apos;s default printer
+          <p className="mr-auto hidden max-w-[45%] truncate text-xs text-[var(--muted-foreground)] sm:block">
+            {printerName ? `Printer: ${printerName}` : "No printer selected"}
           </p>
           <Button
             variant="outline"

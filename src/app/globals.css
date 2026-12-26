@@ -798,7 +798,8 @@ body {
   font-family: var(--font-sans);
 }
 
-/* The ticket is shared by the preview dialog and the print-only portal. */
+/* 78 × 160 mm on-screen ticket preview. Printed tickets are generated as a PDF
+   on the server, not rendered from this markup. */
 .ticket-paper {
   width: 78mm;
   height: 160mm;
@@ -810,53 +811,8 @@ body {
   background: #ffffff;
   color: #111111;
   font-family: var(--font-sans);
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
 }
 
 .ticket-paper__rule {
-  border-top: 0.3mm dashed #b8b2b2;
-}
-
-.ticket-print-root {
-  display: none;
-}
-
-/* Fixed roll size with no page margins. Chrome's own headers/footers (date,
-   title, URL, page number) are separate print settings; disable them with the
-   PrintHeaderFooter=0 policy in the Windows setup helper. */
-@page {
-  size: 78mm 160mm;
-  margin: 0;
-}
-
-@media print {
-  html,
-  body {
-    width: 78mm !important;
-    height: 160mm !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: hidden !important;
-    background: #ffffff !important;
-  }
-
-  body > *:not(#ticket-print-root) {
-    display: none !important;
-  }
-
-  #ticket-print-root {
-    display: block !important;
-    width: 78mm;
-    height: 160mm;
-    overflow: hidden;
-  }
-
-  #ticket-print-root .ticket-paper {
-    border: 0 !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    outline: none !important;
-  }
+  border-top: 0.3mm dashed #000000;
 }
