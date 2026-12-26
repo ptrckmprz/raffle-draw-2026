@@ -1,36 +1,139 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Casino Plus Raffle Draw 2026
 
-## Getting Started
+Employee raffle registration for Casino Plus: scan an RFID card, save the entry, print the ticket to the Windows default printer, search the entry list, and verify printed tickets by QR code.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- RFID scan-and-register on `/` with immediate ticket printing — staff just tap the employee ID; no input needs to be selected or clicked
+- Global keyboard-wedge capture that pauses while dialogs are open and leaves normal typing in the search box untouched
+- Duplicate-registration protection; repeated scans open the existing ticket instead of creating another entry
+- Searchable, sortable, paginated entry list
+- Auto-refreshing list every 5 seconds plus a manual **Refresh** button
+- Printable 78 × 160 mm ticket with QR verification code
+- Read-only QR verification page at `/verify/[id]`
+- Excel export of the current search results
+- Agentless silent printing through Chrome kiosk printing to the Windows default printer
+- Standalone Next.js production build for a small Linux deployment
+
+## Stack
+
+- Next.js 16 App Router, React 19, TypeScript strict mode
+- Tailwind CSS 4 with the Wensity component system (`src/components/wensity/`)
+- TanStack Query v5 for client data, Zod for request validation
+- `mysql2/promise` for EMS (read-only) and the raffle database
+- `qrcode` for ticket QR codes and `exceljs` for exports
+- No Prisma and no server-side printing dependency
+
+## Project structure
+
+`src/` follows the ten-folder architecture from `AGENTS.md`:
+
+```text
+src/
+├── app/                 # Pages and API route handlers
+├── components/wensity/  # Wensity design system primitives
+├── contexts/
+├── hooks/entries/       # TanStack queries and mutations
+├── lib/                 # DB pools, entry service, EMS lookup, QR, Excel
+├── providers/           # QueryProvider
+├── types/               # Shared DTOs
+├── utils/               # Pure formatting helpers
+├── validations/         # Zod schemas
+└── view/raffle/         # Entry dashboard and verification views
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | App port, used by the server. The example uses `3033`. |
+| `DATABASE_URL` | Raffle database URL: `mysql://user:password@host:3306/raffle_draw`. The app writes only to `raffle_entries` here. |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_ROOT`, `DB_PASSWORD` | Fallback raffle database settings used when `DATABASE_URL` is not set. |
+| `EMS_DATABASE_URL` | EMS database URL: `mysql://user:password@host:3306/emsdb`. Used only for `SELECT` employee lookups. |
+| `APP_URL` | Public URL of the app, used in ticket QR links. Must be reachable by phones on the same network. Falls back to the request origin if omitted. |
 
-## Learn More
+URL credentials and database names containing reserved characters must be percent-encoded.
 
-To learn more about Next.js, take a look at the following resources:
+## Database
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Apply the schema from `database/1.sql` to the raffle database:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+mysql -h <raffle-db-host> -u <user> -p <raffle-database-name> < database/1.sql
+```
 
-## Deploy on Vercel
+This creates the single `raffle_entries` table. The old `tb_draw` table is not used or modified. EMS tables are never written by this app.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Development
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm install
+pnpm dev
+```
+
+Open `http://localhost:3033` (or the `PORT` in your `.env`). On the Windows PC use the server's LAN address, for example `http://192.168.66.228:3033`.
+
+Quality checks:
+
+```bash
+pnpm lint
+pnpm exec tsc --noEmit
+pnpm build
+```
+
+## Production — Linux standalone deployment
+
+`next.config.ts` sets `output: "standalone"`. `pnpm build` creates `.next/standalone`, and the `postbuild` script copies `public/` and `.next/static/` into it and removes any `.env` files Next copied so secrets are not shipped.
+
+Deploy `.next/standalone` to the Linux server, then start it with runtime environment variables:
+
+```bash
+cd standalone
+HOSTNAME=0.0.0.0 PORT=3033 \
+  DATABASE_URL='mysql://user:password@raffle-db-host:3306/raffle_draw' \
+  EMS_DATABASE_URL='mysql://user:password@ems-db-host:3306/emsdb' \
+  APP_URL='http://192.168.66.228:3033' \
+  node server.js
+```
+
+The server does not need Chrome, CUPS, printer drivers, or any print agent. All printing happens in the browser on the Windows PC.
+
+## Scanning on Windows
+
+The page does not use a visible scan input. It listens for keyboard-wedge input at the window level: when staff tap an employee ID, the scanner types the ID and presses Enter, and the app registers that entry. Scans are paused while a dialog is open, and normal typing in the search box is not treated as a scan. Pressing Enter in the search box leaves the field, so the next tap is captured immediately.
+
+## Printing on the Windows PC
+
+Printing is agentless: the app renders a print-only ticket and calls `window.print()`. Chrome, launched with `--kiosk-printing`, sends it directly to the Windows default printer without a dialog.
+
+```bat
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\raffle-kiosk" http://192.168.66.228:3033
+```
+
+Before the event:
+
+1. Set the raffle printer as the Windows default printer.
+2. Turn off **Let Windows manage my default printer**.
+3. Set the printer's default paper size to the roll size (ticket layout is 78 × 160 mm).
+4. Always open the app with the `--kiosk-printing` shortcut.
+
+See `print-guide.txt` for the printable instructions.
+
+Limitations:
+
+- The browser cannot read or select the Windows default printer by name. Change printers in Windows; no app setting is required.
+- The browser cannot confirm that paper physically printed. The app reports that the ticket was sent; use **Reprint ticket** from an entry if needed.
+- Without `--kiosk-printing`, Chrome shows its normal print dialog.
+
+## API
+
+| Method | Route | Description |
+| --- | --- | --- |
+| `GET` | `/api/entries` | List entries. Query: `search`, `page`, `pageSize` (10/20/50/100), `sort` (`raffleNo`, `fullName`, `department`, `createdAt`), `order` (`asc`, `desc`). |
+| `POST` | `/api/entries` | Register by `{ "rfid": "..." }`. Returns `201` for a new entry, `200` with `alreadyRegistered: true` for an existing entry, `404` for an unknown card, `503` if EMS is unavailable. |
+| `GET` | `/api/entries/[id]` | Entry detail with photo (when EMS is available) and QR data URL. |
+| `GET` | `/api/entries/export` | Download `.xlsx` for the current `search` filter. |
+
+The application is intended for the internal event LAN and has no login, matching the previous setup. Do not expose it directly to the internet.

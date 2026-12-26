@@ -1,0 +1,26 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        DATABASE_URL: ${DATABASE_URL}
+    container_name: raffle-draw
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: ${PORT}
+      DATABASE_URL: ${DATABASE_URL}
+      EMS_DATABASE_URL: ${EMS_DATABASE_URL}
+    expose:
+      - "${PORT}"
+    ports:
+      - "${PORT}:${PORT}"
+    networks:
+      - shared-network
+
+networks:
+  shared-network:
+    external: true

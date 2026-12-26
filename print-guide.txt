@@ -1,0 +1,45 @@
+CASINO PLUS RAFFLE DRAW 2026 — WINDOWS PRINTING GUIDE
+=====================================================
+
+The app runs on the Linux server and prints through Chrome on this Windows PC.
+No print agent or extra software is required. Silent printing always uses the
+Windows default printer on the PC that opens the app.
+
+1. SET THE DEFAULT PRINTER
+   Settings > Bluetooth & devices > Printers & scanners
+   Select the raffle printer > Set as default.
+
+2. STOP WINDOWS FROM CHANGING THE DEFAULT PRINTER
+   On the same Printers & scanners page, turn OFF:
+   "Let Windows manage my default printer"
+
+3. SET THE PRINTER PAPER SIZE
+   Open the printer's Printing preferences and select the roll paper size used
+   by the raffle ticket. The ticket is designed for 78 x 160 mm.
+
+4. OPEN THE APP WITH SILENT PRINTING
+   Create a Windows shortcut with this command (replace the server address if
+   your Linux server uses a different IP or port):
+
+   "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\raffle-kiosk" http://192.168.66.228:3033
+
+   Use this shortcut every time. The --kiosk-printing flag makes Chrome send
+   window.print() jobs straight to the default printer without a dialog.
+
+5. TEST
+   In the app, just tap the employee ID with the scanner. No input field
+   needs to be clicked; the page captures the scanner's typed ID and Enter
+   automatically. The ticket should print automatically.
+   If a print dialog appears, Chrome was not opened with --kiosk-printing.
+   If nothing prints, check the default printer, paper/queue, and power, then
+   click the entry in the app and choose "Reprint ticket".
+
+NOTES
+- The browser cannot read the Windows default printer's name and cannot confirm
+  that paper physically came out. The app shows "Ticket sent to the default
+  printer" and keeps Reprint available.
+- To change printers, change the Windows default printer. No app setting needs
+  to be changed.
+- Bookmark for phones to verify printed ticket QR codes:
+  http://192.168.66.228:3033/verify/<entry-number>
+  Set APP_URL on the server to the same base address.
