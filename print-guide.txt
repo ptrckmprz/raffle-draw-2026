@@ -21,12 +21,15 @@ Windows default printer on the PC that opens the app.
    Run the setup script from the raffle-draw folder, replacing the URL if your
    server uses a different address:
 
-     scripts\windows\setup-silent-printing.cmd -AppUrl "http://192.168.66.228:3033"
+     scripts\windows\setup-silent-printing.cmd -AppUrl "http://192.168.66.214:3033"
 
-   It does two things for the current Windows user:
+   It does three things for the current Windows user:
    - Enables Chrome's SilentPrintingEnabled policy (Chrome 144 and later), so
      Chrome's print preview closes automatically and prints to the default
      printer.
+   - Disables Chrome's print headers and footers (PrintHeaderFooter = 0), so the
+     printed date/title at the top and the URL/page number at the bottom do not
+     appear on the ticket.
    - Creates a "Raffle Draw 2026" desktop shortcut that also launches Chrome
      with --kiosk-printing and a dedicated profile for older Chrome versions.
 
@@ -35,7 +38,7 @@ Windows default printer on the PC that opens the app.
 
    Manual shortcut command (if you prefer not to use the script):
 
-   "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\raffle-kiosk" http://192.168.66.228:3033
+   "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\raffle-kiosk" http://192.168.66.214:3033
 
 5. TEST
    In the app, just tap the employee ID with the scanner. No input field
@@ -44,9 +47,16 @@ Windows default printer on the PC that opens the app.
    If Chrome's print preview appears with a "Print" button, silent printing is
    not active. Close every Chrome window and open the app from the new desktop
    shortcut again. With the policy enabled, chrome://policy should show
-   SilentPrintingEnabled = true. If nothing prints, check the default printer,
-   paper/queue, and power, then click the entry in the app and choose
-   "Reprint ticket".
+   SilentPrintingEnabled = true and PrintHeaderFooter = false.
+
+   If the printed ticket still shows the date/title or the server URL/page
+   number, Chrome's headers and footers are still enabled. Re-run the setup
+   script, close every Chrome window, and open the app from the desktop shortcut
+   again. When printing manually from Chrome's preview, open "More settings" and
+   uncheck "Headers and footers".
+
+   If nothing prints, check the default printer, paper/queue, and power, then
+   click the entry in the app and choose "Reprint ticket".
 
 NOTES
 - The browser cannot read the Windows default printer's name and cannot confirm
@@ -55,5 +65,5 @@ NOTES
 - To change printers, change the Windows default printer. No app setting needs
   to be changed.
 - Bookmark for phones to verify printed ticket QR codes:
-  http://192.168.66.228:3033/verify/<entry-number>
+  http://192.168.66.214:3033/verify/<entry-number>
   Set APP_URL on the server to the same base address.

@@ -73,7 +73,7 @@ pnpm install
 pnpm dev
 ```
 
-Open `http://localhost:3033` (or the `PORT` in your `.env`). On the Windows PC use the server's LAN address, for example `http://192.168.66.228:3033`.
+Open `http://localhost:3033` (or the `PORT` in your `.env`). On the Windows PC use the server's LAN address, for example `http://192.168.66.214:3033`.
 
 Quality checks:
 
@@ -94,7 +94,7 @@ cd standalone
 HOSTNAME=0.0.0.0 PORT=3033 \
   DATABASE_URL='mysql://user:password@raffle-db-host:3306/raffle_draw' \
   EMS_DATABASE_URL='mysql://user:password@ems-db-host:3306/emsdb' \
-  APP_URL='http://192.168.66.228:3033' \
+  APP_URL='http://192.168.66.214:3033' \
   node server.js
 ```
 
@@ -109,7 +109,7 @@ The page does not use a visible scan input. It listens for keyboard-wedge input 
 Printing is agentless: the app renders a print-only ticket and calls `window.print()`. Chrome, launched with `--kiosk-printing`, sends it directly to the Windows default printer without a dialog.
 
 ```bat
-"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\raffle-kiosk" http://192.168.66.228:3033
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\raffle-kiosk" http://192.168.66.214:3033
 ```
 
 Before the event:
@@ -120,11 +120,13 @@ Before the event:
 4. Run the one-time helper from this repo on the Windows PC (PowerShell, no admin required):
 
    ```bat
-   scripts\windows\setup-silent-printing.cmd -AppUrl "http://192.168.66.228:3033"
+   scripts\windows\setup-silent-printing.cmd -AppUrl "http://192.168.66.214:3033"
    ```
 
-   It enables Chrome's `SilentPrintingEnabled` policy for the current user (Chrome 144+) and creates a **Raffle Draw 2026** desktop shortcut with `--kiosk-printing` and a dedicated profile for older Chrome versions.
+   It enables Chrome's `SilentPrintingEnabled` policy for the current user (Chrome 144+), sets `PrintHeaderFooter` to `0` so Chrome's printed date/title and URL/page-number headers and footers are removed, and creates a **Raffle Draw 2026** desktop shortcut with `--kiosk-printing` and a dedicated profile for older Chrome versions.
 5. Close every Chrome window and always open the app from the new desktop shortcut.
+
+Chrome's default header/footer (timestamp + page title at the top, URL + page number at the bottom) is a Chrome print setting, not part of the app's ticket markup. Re-run the setup helper if it appears; `chrome://policy` should show `PrintHeaderFooter` as false. When printing manually from the print preview, uncheck **Headers and footers** under **More settings**.
 
 See `print-guide.txt` for the printable instructions.
 

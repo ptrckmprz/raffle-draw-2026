@@ -1,6 +1,6 @@
 "use client";
 
-import { IconCircleCheck, IconInfoCircle, IconKeyboard } from "@tabler/icons-react";
+import { IconInfoCircle, IconKeyboard } from "@tabler/icons-react";
 
 import { Alert } from "@/components/wensity/alert";
 import { Button } from "@/components/wensity/button";
@@ -38,7 +38,7 @@ const STEPS = [
   {
     title: "Enable silent printing on this PC",
     description:
-      "Run scripts\\windows\\setup-silent-printing.cmd from the raffle-draw folder. It enables Chrome's SilentPrintingEnabled policy on Chrome 144+ and creates a desktop shortcut with --kiosk-printing for older Chrome. Close all Chrome windows, then open the app from that shortcut.",
+      "Run scripts\\windows\\setup-silent-printing.cmd from the raffle-draw folder. It enables Chrome's SilentPrintingEnabled policy on Chrome 144+, disables printed headers and footers, and creates a desktop shortcut with --kiosk-printing for older Chrome. Close all Chrome windows, then open the app from that shortcut.",
   },
 ];
 
@@ -85,7 +85,7 @@ export function PrinterGuideDialog({
               Windows Chrome shortcut
             </p>
             <code className="mt-2 block break-all font-mono text-[11px] leading-5 text-[var(--foreground)]">
-              {String.raw`"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\raffle-kiosk" http://<server-ip>:3000`}
+              {String.raw`"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\raffle-kiosk" http://<server-ip>:3033`}
             </code>
           </div>
 
@@ -98,8 +98,8 @@ export function PrinterGuideDialog({
 
           <Alert
             variant="warning"
-            title="Still seeing Chrome's Print preview?"
-            description="Silent printing is not active on this PC. Close every Chrome window, run scripts\windows\setup-silent-printing.cmd, then open the new Raffle Draw 2026 desktop shortcut. On Chrome 144+, chrome://policy should show SilentPrintingEnabled = true."
+            title="Still seeing a Print preview, or printed headers and footers?"
+            description="Silent printing or header/footer removal is not active on this PC. Close every Chrome window, re-run scripts\windows\setup-silent-printing.cmd, then open the new Raffle Draw 2026 desktop shortcut. In chrome://policy, SilentPrintingEnabled should be true and PrintHeaderFooter should be false."
           />
         </DialogBody>
 

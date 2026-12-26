@@ -24,9 +24,15 @@ function createRaffleDbPool(): Pool {
   return pool;
 }
 
-export const raffleDb: Pool =
-  globalForRaffleDb.raffleDbPool ?? createRaffleDbPool();
+/**
+ * Created on first use, not at module import time. `next build` imports route
+ * modules without runtime database credentials; connections are only needed
+ * once a request actually runs.
+ */
+export function getRaffleDb(): Pool {
+  if (!globalForRaffleDb.raffleDbPool) {
+    globalForRaffleDb.raffleDbPool = createRaffleDbPool();
+  }
 
-if (process.env.NODE_ENV !== "production") {
-  globalForRaffleDb.raffleDbPool = raffleDb;
+  return globalForRaffleDb.raffleDbPool;
 }

@@ -822,12 +822,15 @@ body {
   display: none;
 }
 
-@media print {
-  @page {
-    size: 78mm 160mm;
-    margin: 0;
-  }
+/* Fixed roll size with no page margins. Chrome's own headers/footers (date,
+   title, URL, page number) are separate print settings; disable them with the
+   PrintHeaderFooter=0 policy in the Windows setup helper. */
+@page {
+  size: 78mm 160mm;
+  margin: 0;
+}
 
+@media print {
   html,
   body {
     width: 78mm !important;

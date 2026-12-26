@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-  [string]$AppUrl = "http://192.168.66.228:3033",
+  [string]$AppUrl = "http://192.168.66.214:3033",
   [switch]$SkipPolicy
 )
 
@@ -27,6 +27,7 @@ if (-not $SkipPolicy) {
   $policyPath = "HKCU:\Software\Policies\Google\Chrome"
   New-Item -Path $policyPath -Force | Out-Null
   New-ItemProperty -Path $policyPath -Name "SilentPrintingEnabled" -PropertyType DWord -Value 1 -Force | Out-Null
+  New-ItemProperty -Path $policyPath -Name "PrintHeaderFooter" -PropertyType DWord -Value 0 -Force | Out-Null
 }
 
 $kioskProfile = Join-Path $env:LOCALAPPDATA "RaffleDrawKiosk"
@@ -47,8 +48,9 @@ Write-Host "Desktop shortcut created: Raffle Draw 2026"
 Write-Host "App URL: $AppUrl"
 
 if (-not $SkipPolicy) {
-  Write-Host "Chrome policy enabled for this user: SilentPrintingEnabled = 1"
-  Write-Host "(Supported by Chrome 144 and later; the shortcut flag also covers older Chrome.)"
+  Write-Host "Chrome policies enabled for this user:"
+  Write-Host "  SilentPrintingEnabled = 1  (Chrome 144+; the shortcut flag also covers older Chrome)"
+  Write-Host "  PrintHeaderFooter = 0      (removes the printed date, title, URL, and page number)"
 }
 
 Write-Host ""

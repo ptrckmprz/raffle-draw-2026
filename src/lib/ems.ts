@@ -44,10 +44,15 @@ function createEmsPool(): Pool {
   });
 }
 
-const emsDb: Pool = globalForEms.emsDbPool ?? createEmsPool();
+/**
+ * Created on first use so `next build` does not need runtime EMS credentials.
+ */
+function getEmsDb(): Pool {
+  if (!globalForEms.emsDbPool) {
+    globalForEms.emsDbPool = createEmsPool();
+  }
 
-if (process.env.NODE_ENV !== "production") {
-  globalForEms.emsDbPool = emsDb;
+  return globalForEms.emsDbPool;
 }
 
 function text(value: string | null | undefined): string {
@@ -101,7 +106,7 @@ export async function findEmployeeByRfid(
   rfid: string,
 ): Promise<EmsEmployee | null> {
   try {
-    const [rows] = await emsDb.query<EmployeeRow[]>(
+    const [rows] = await getEmsDb().query<EmployeeRow[]>(
       `
         SELECT
           emp.FName,

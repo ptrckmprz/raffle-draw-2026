@@ -3,7 +3,7 @@ import "server-only";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import { EmsUnavailableError, findEmployeeByRfid } from "@/lib/ems";
-import { raffleDb } from "@/lib/raffle-db";
+import { getRaffleDb } from "@/lib/raffle-db";
 import { buildQrCodeDataUrl } from "@/lib/ticket";
 import type { PaginatedResponse } from "@/types/api";
 import type {
@@ -130,7 +130,7 @@ function isDuplicateEntryError(error: unknown): boolean {
 }
 
 async function findEntryRowById(id: number): Promise<EntryRow | null> {
-  const [rows] = await raffleDb.query<EntryRow[]>(
+  const [rows] = await getRaffleDb().query<EntryRow[]>(
     `SELECT ${ENTRY_COLUMNS} FROM raffle_entries WHERE id = ? LIMIT 1`,
     [id],
   );
@@ -139,7 +139,7 @@ async function findEntryRowById(id: number): Promise<EntryRow | null> {
 }
 
 async function findEntryRowByRfid(rfid: string): Promise<EntryRow | null> {
-  const [rows] = await raffleDb.query<EntryRow[]>(
+  const [rows] = await getRaffleDb().query<EntryRow[]>(
     `SELECT ${ENTRY_COLUMNS} FROM raffle_entries WHERE employee_rfid = ? LIMIT 1`,
     [rfid],
   );
@@ -191,7 +191,7 @@ export async function listEntries(
     sortColumn === "id" ? "" : `, id ${direction}`;
   const offset = (query.page - 1) * query.pageSize;
 
-  const [rows] = await raffleDb.query<EntryRow[]>(
+  const [rows] = await getRaffleDb().query<EntryRow[]>(
     `
       SELECT ${ENTRY_COLUMNS}
       FROM raffle_entries
@@ -202,7 +202,7 @@ export async function listEntries(
     [...filterParams, query.pageSize, offset],
   );
 
-  const [countRows] = await raffleDb.query<CountRow[]>(
+  const [countRows] = await getRaffleDb().query<CountRow[]>(
     `
       SELECT COUNT(*) AS total
       FROM raffle_entries
@@ -229,7 +229,7 @@ export async function listEntriesForExport(
   const whereSql = filter?.whereSql ?? "";
   const params = filter?.params ?? [];
 
-  const [rows] = await raffleDb.query<EntryRow[]>(
+  const [rows] = await getRaffleDb().query<EntryRow[]>(
     `
       SELECT ${ENTRY_COLUMNS}
       FROM raffle_entries
@@ -277,7 +277,7 @@ export async function registerEntry(
   let insertedId: number;
 
   try {
-    const [result] = await raffleDb.query<ResultSetHeader>(
+    const [result] = await getRaffleDb().query<ResultSetHeader>(
       `
         INSERT INTO raffle_entries (
           employee_rfid,
