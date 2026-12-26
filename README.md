@@ -52,7 +52,7 @@ Copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
 | `DATABASE_URL` | Raffle database URL: `mysql://user:password@host:3306/raffle_draw`. The app writes to `raffle_entries` and `raffle_printers` here. |
 | `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_ROOT`, `DB_PASSWORD` | Fallback raffle database settings used when `DATABASE_URL` is not set. |
 | `EMS_DATABASE_URL` | EMS database URL: `mysql://user:password@host:3306/emsdb`. Used only for `SELECT` employee lookups. |
-| `APP_URL` | Public URL of the app, used in ticket QR links. Must be reachable by phones on the same network. Falls back to the request origin if omitted. |
+| `APP_URL` | Required base address for ticket QR links: `<APP_URL>/verify/<entry-id>`. No fallback to the request origin; if omitted, entry/QR endpoints return an error. Example: `192.168.66.214:3033`. |
 
 Printer names are **not** environment variables anymore. Add them in the app or directly in the `raffle_printers` table.
 

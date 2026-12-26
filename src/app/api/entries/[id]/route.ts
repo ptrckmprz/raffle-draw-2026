@@ -5,7 +5,7 @@ import { resolveAppUrl } from "@/lib/ticket";
 import { entryIdSchema } from "@/validations/entry";
 
 export async function GET(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
@@ -19,7 +19,7 @@ export async function GET(
       );
     }
 
-    const entry = await getEntryDetail(parsedId.data, resolveAppUrl(request));
+    const entry = await getEntryDetail(parsedId.data, resolveAppUrl());
 
     if (!entry) {
       return NextResponse.json(

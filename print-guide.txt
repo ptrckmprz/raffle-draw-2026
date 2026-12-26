@@ -48,4 +48,6 @@ NOTES
   another is set.
 - Bookmark for phones to verify printed ticket QR codes:
   http://<server-ip>:3033/verify/<entry-number>
-  Set APP_URL on the server to the same base address.
+  Set APP_URL in .env to the exact base address used in QR codes, for
+  example APP_URL=192.168.66.214:3033. There is no fallback when it is
+  missing.

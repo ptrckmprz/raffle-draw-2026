@@ -50,10 +50,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = await registerEntry(
-      parsed.data.rfid,
-      resolveAppUrl(request),
-    );
+    const result = await registerEntry(parsed.data.rfid, resolveAppUrl());
 
     if (!result) {
       return NextResponse.json(

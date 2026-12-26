@@ -1,20 +1,23 @@
 import "server-only";
 
-import type { NextRequest } from "next/server";
 import QRCode from "qrcode";
 
 function trimTrailingSlash(value: string): string {
   return value.replace(/\/+$/, "");
 }
 
-export function resolveAppUrl(request: NextRequest): string {
+/**
+ * Required base address for ticket QR links: `${APP_URL}/verify/${entryId}`.
+ * No fallback: the app fails instead of guessing from the request origin.
+ */
+export function resolveAppUrl(): string {
   const configured = process.env.APP_URL?.trim();
 
-  if (configured) {
-    return trimTrailingSlash(configured);
+  if (!configured) {
+    throw new Error("APP_URL is not configured.");
   }
 
-  return trimTrailingSlash(request.nextUrl.origin);
+  return trimTrailingSlash(configured);
 }
 
 export async function buildQrCodeDataUrl(

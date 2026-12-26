@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
 
     const entry = await getEntryForPrint(
       parsed.data.entryId,
-      resolveAppUrl(request),
+      resolveAppUrl(),
     );
 
     if (!entry) {
