@@ -117,9 +117,26 @@ Before the event:
 1. Set the raffle printer as the Windows default printer.
 2. Turn off **Let Windows manage my default printer**.
 3. Set the printer's default paper size to the roll size (ticket layout is 78 × 160 mm).
-4. Always open the app with the `--kiosk-printing` shortcut.
+4. Run the one-time helper from this repo on the Windows PC (PowerShell, no admin required):
+
+   ```bat
+   scripts\windows\setup-silent-printing.cmd -AppUrl "http://192.168.66.228:3033"
+   ```
+
+   It enables Chrome's `SilentPrintingEnabled` policy for the current user (Chrome 144+) and creates a **Raffle Draw 2026** desktop shortcut with `--kiosk-printing` and a dedicated profile for older Chrome versions.
+5. Close every Chrome window and always open the app from the new desktop shortcut.
 
 See `print-guide.txt` for the printable instructions.
+
+### If Chrome still shows the Print button
+
+The app calls `window.print()` as soon as the scan is saved. The preview with a **Print** button is Chrome's own dialog; a web page cannot dismiss it. It means silent printing is not active on that PC:
+
+- Chrome was opened from a normal shortcut or an already-running Chrome window instead of the raffle shortcut. Close all Chrome windows and open the **Raffle Draw 2026** desktop shortcut.
+- On Chrome 144+, verify `chrome://policy` shows `SilentPrintingEnabled` as true. Re-run the setup helper if it is missing.
+- Check `chrome://version` for `--kiosk-printing` if you are using the shortcut on an older Chrome.
+
+If Windows policy changes are not allowed on that PC, the alternative is a local print helper/agent on the Windows machine, which bypasses the browser print dialog entirely.
 
 Limitations:
 

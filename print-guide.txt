@@ -17,22 +17,36 @@ Windows default printer on the PC that opens the app.
    Open the printer's Printing preferences and select the roll paper size used
    by the raffle ticket. The ticket is designed for 78 x 160 mm.
 
-4. OPEN THE APP WITH SILENT PRINTING
-   Create a Windows shortcut with this command (replace the server address if
-   your Linux server uses a different IP or port):
+4. ENABLE SILENT PRINTING ON THIS PC (RECOMMENDED ONE-TIME SETUP)
+   Run the setup script from the raffle-draw folder, replacing the URL if your
+   server uses a different address:
+
+     scripts\windows\setup-silent-printing.cmd -AppUrl "http://192.168.66.228:3033"
+
+   It does two things for the current Windows user:
+   - Enables Chrome's SilentPrintingEnabled policy (Chrome 144 and later), so
+     Chrome's print preview closes automatically and prints to the default
+     printer.
+   - Creates a "Raffle Draw 2026" desktop shortcut that also launches Chrome
+     with --kiosk-printing and a dedicated profile for older Chrome versions.
+
+   Close every Chrome window, then always open the app from the new desktop
+   shortcut.
+
+   Manual shortcut command (if you prefer not to use the script):
 
    "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing --user-data-dir="C:\raffle-kiosk" http://192.168.66.228:3033
-
-   Use this shortcut every time. The --kiosk-printing flag makes Chrome send
-   window.print() jobs straight to the default printer without a dialog.
 
 5. TEST
    In the app, just tap the employee ID with the scanner. No input field
    needs to be clicked; the page captures the scanner's typed ID and Enter
-   automatically. The ticket should print automatically.
-   If a print dialog appears, Chrome was not opened with --kiosk-printing.
-   If nothing prints, check the default printer, paper/queue, and power, then
-   click the entry in the app and choose "Reprint ticket".
+   automatically. The ticket should print automatically right after the scan.
+   If Chrome's print preview appears with a "Print" button, silent printing is
+   not active. Close every Chrome window and open the app from the new desktop
+   shortcut again. With the policy enabled, chrome://policy should show
+   SilentPrintingEnabled = true. If nothing prints, check the default printer,
+   paper/queue, and power, then click the entry in the app and choose
+   "Reprint ticket".
 
 NOTES
 - The browser cannot read the Windows default printer's name and cannot confirm

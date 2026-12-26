@@ -36,9 +36,9 @@ const STEPS = [
       "In the printer's Printing preferences, select the roll paper size used by the raffle ticket. The ticket prints at 78 × 160 mm.",
   },
   {
-    title: "Open the app with kiosk printing",
+    title: "Enable silent printing on this PC",
     description:
-      "Use the Chrome shortcut that includes --kiosk-printing. Every scan then prints silently to the default printer without showing a dialog.",
+      "Run scripts\\windows\\setup-silent-printing.cmd from the raffle-draw folder. It enables Chrome's SilentPrintingEnabled policy on Chrome 144+ and creates a desktop shortcut with --kiosk-printing for older Chrome. Close all Chrome windows, then open the app from that shortcut.",
   },
 ];
 
@@ -96,12 +96,11 @@ export function PrinterGuideDialog({
             icon={<IconInfoCircle />}
           />
 
-          <p className="flex gap-2 text-xs leading-5 text-[var(--muted-foreground)]">
-            <IconCircleCheck className="mt-0.5 size-4 shrink-0 text-[var(--primitive-success)]" />
-            Without --kiosk-printing, Chrome still prints but shows the normal
-            print dialog first. The browser cannot confirm that paper physically
-            came out of the printer.
-          </p>
+          <Alert
+            variant="warning"
+            title="Still seeing Chrome's Print preview?"
+            description="Silent printing is not active on this PC. Close every Chrome window, run scripts\windows\setup-silent-printing.cmd, then open the new Raffle Draw 2026 desktop shortcut. On Chrome 144+, chrome://policy should show SilentPrintingEnabled = true."
+          />
         </DialogBody>
 
         <DialogFooter>
