@@ -37,4 +37,4 @@ for (const file of [".env", ".env.production"]) {
 }
 
 console.log("Standalone output prepared at .next/standalone.");
-console.log("Provide database and APP_URL environment variables at runtime.");
+console.log("Provide database environment variables at runtime.");

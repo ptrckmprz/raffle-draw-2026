@@ -798,21 +798,79 @@ body {
   font-family: var(--font-sans);
 }
 
-/* 78 × 160 mm on-screen ticket preview. Printed tickets are generated as a PDF
-   on the server, not rendered from this markup. */
 .ticket-paper {
   width: 78mm;
   height: 160mm;
   box-sizing: border-box;
-  padding: 4mm;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
   background: #ffffff;
-  color: #111111;
+  color: #000000;
   font-family: var(--font-sans);
 }
 
-.ticket-paper__rule {
-  border-top: 0.3mm dashed #000000;
+@keyframes ticket-popup-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ticket-popup-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.35rem) scale(0.985);
+  }
+}
+
+@keyframes ticket-paper-feed {
+  from {
+    height: 0;
+  }
+  to {
+    height: 160mm;
+  }
+}
+
+.ticket-popup-enter {
+  animation: ticket-popup-in 180ms ease-out both;
+}
+
+.ticket-popup-exit {
+  animation: ticket-popup-out 220ms ease-in both;
+}
+
+.ticket-print-window {
+  height: 160mm;
+  overflow: hidden;
+}
+
+.ticket-print-paper {
+  animation: ticket-paper-feed 1.6s cubic-bezier(0.3, 0.5, 0.35, 1) both;
+  will-change: height;
+}
+
+.ticket-print-scaler {
+  transform-origin: top center;
+}
+
+@media (max-height: 760px) {
+  .ticket-print-scaler {
+    transform: scale(0.86);
+  }
+}
+
+@media (max-height: 620px) {
+  .ticket-print-scaler {
+    transform: scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticket-popup-enter,
+  .ticket-popup-exit,
+  .ticket-print-paper {
+    animation: none !important;
+  }
 }

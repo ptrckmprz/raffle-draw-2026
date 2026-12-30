@@ -1,7 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { getEntryDetail } from "@/lib/entry";
-import { resolveAppUrl } from "@/lib/ticket";
 import { entryIdSchema } from "@/validations/entry";
 
 export async function GET(
@@ -19,7 +18,7 @@ export async function GET(
       );
     }
 
-    const entry = await getEntryDetail(parsedId.data, resolveAppUrl());
+    const entry = await getEntryDetail(parsedId.data);
 
     if (!entry) {
       return NextResponse.json(

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   IconChevronDown,
   IconChevronRight,
@@ -38,10 +38,10 @@ import type { EntrySortField, SortOrder } from "@/validations/entry";
 import { EntryDetailsDialog } from "./entry-details-dialog";
 import { PrinterSettingsDialog } from "./printer-settings-dialog";
 import {
-  TicketDialog,
-  type TicketDialogMode,
-  type TicketDialogState,
-} from "./ticket-dialog";
+  TicketPopup,
+  type TicketPopupMode,
+  type TicketPopupState,
+} from "./ticket-popup";
 import { useDebouncedValue } from "./use-debounced-value";
 import { useKeyboardScan } from "./use-keyboard-scan";
 import { useTicketPrint } from "./use-ticket-print";
@@ -49,15 +49,23 @@ import { useTicketPrint } from "./use-ticket-print";
 const PAGE_SIZE = 20;
 const SEARCH_DEBOUNCE_MS = 300;
 
+type PrintAlert = {
+  entryId: number;
+  raffleNo: string;
+  message: string;
+};
+
 export function EntriesView() {
   const [scanError, setScanError] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState("");
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<EntrySortField>("createdAt");
   const [order, setOrder] = useState<SortOrder>("desc");
-  const [ticket, setTicket] = useState<TicketDialogState | null>(null);
+  const [ticket, setTicket] = useState<TicketPopupState | null>(null);
+  const [printAlert, setPrintAlert] = useState<PrintAlert | null>(null);
   const [selectedEntryId, setSelectedEntryId] = useState<number | null>(null);
   const [printerSettingsOpen, setPrinterSettingsOpen] = useState(false);
+  const ticketSeqRef = useRef(0);
 
   const debouncedSearch = useDebouncedValue(
     searchInput.trim(),
@@ -95,13 +103,35 @@ export function EntriesView() {
       : "Unable to load raffle entries."
     : null;
 
-  const isScanLocked = registerEntry.isPending || printStatus === "preparing";
+  const isScanLocked = registerEntry.isPending;
 
   const exportHref = `/api/entries/export${
     debouncedSearch
       ? `?search=${encodeURIComponent(debouncedSearch)}`
       : ""
   }`;
+
+  function nextTicketSeq() {
+    ticketSeqRef.current += 1;
+    return ticketSeqRef.current;
+  }
+
+  function printCallbacksFor(entry: RaffleEntryDetail) {
+    return {
+      onSuccess: () => {
+        setPrintAlert((current) =>
+          current && current.entryId === entry.id ? null : current,
+        );
+      },
+      onError: (message: string) => {
+        setPrintAlert({
+          entryId: entry.id,
+          raffleNo: entry.raffleNo,
+          message,
+        });
+      },
+    };
+  }
 
   async function handleScan(rawRfid: string) {
     const rfid = rawRfid.trim();
@@ -114,17 +144,17 @@ export function EntriesView() {
 
     try {
       const result = await registerEntry.mutateAsync({ rfid });
-      const mode: TicketDialogMode = result.alreadyRegistered
+      const mode: TicketPopupMode = result.alreadyRegistered
         ? "duplicate"
         : "new";
 
       if (result.alreadyRegistered) {
         resetPrintStatus();
       } else {
-        printTicket(result.entry);
+        printTicket(result.entry, printCallbacksFor(result.entry));
       }
 
-      setTicket({ entry: result.entry, mode });
+      setTicket({ seq: nextTicketSeq(), entry: result.entry, mode });
     } catch (error) {
       setScanError(
         error instanceof Error
@@ -136,34 +166,22 @@ export function EntriesView() {
 
   useKeyboardScan({
     enabled:
-      ticket === null &&
-      selectedEntryId === null &&
-      !printerSettingsOpen &&
-      !isScanLocked,
+      selectedEntryId === null && !printerSettingsOpen && !isScanLocked,
     onScan: (code) => {
       void handleScan(code);
     },
   });
 
-  function handleCloseTicket() {
-    if (printStatus === "preparing") {
-      return;
-    }
-
-    setTicket(null);
-    resetPrintStatus();
-  }
-
-  function handleTicketReprint() {
-    if (ticket) {
-      printTicket(ticket.entry);
-    }
-  }
+  const handleTicketDismissed = useCallback((seq: number) => {
+    setTicket((current) =>
+      current && current.seq === seq ? null : current,
+    );
+  }, []);
 
   function handleReprintFromDetails(entry: RaffleEntryDetail) {
     setSelectedEntryId(null);
-    setTicket({ entry, mode: "reprint" });
-    printTicket(entry);
+    printTicket(entry, printCallbacksFor(entry));
+    setTicket({ seq: nextTicketSeq(), entry, mode: "reprint" });
   }
 
   function handleSort(field: EntrySortField) {
@@ -250,6 +268,15 @@ export function EntriesView() {
                 title="Entry not registered"
                 description={scanError}
                 onDismiss={() => setScanError(null)}
+              />
+            ) : null}
+
+            {printAlert ? (
+              <Alert
+                variant="error"
+                title={`Ticket #${printAlert.raffleNo} did not print`}
+                description={printAlert.message}
+                onDismiss={() => setPrintAlert(null)}
               />
             ) : null}
           </section>
@@ -557,14 +584,13 @@ export function EntriesView() {
         </div>
       </main>
 
-      <TicketDialog
+      <TicketPopup
         ticket={ticket}
         printStatus={printStatus}
         printError={printError}
         printedPrinterName={printedPrinterName}
         printerName={activePrinter?.name ?? null}
-        onClose={handleCloseTicket}
-        onReprint={handleTicketReprint}
+        onDismissed={handleTicketDismissed}
       />
 
       <EntryDetailsDialog

@@ -7,7 +7,6 @@ import {
   PrintingUnavailableError,
   TicketPrintFailedError,
 } from "@/lib/printer";
-import { resolveAppUrl } from "@/lib/ticket";
 import { printTicketSchema } from "@/validations/printer";
 
 export async function POST(request: NextRequest) {
@@ -22,10 +21,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const entry = await getEntryForPrint(
-      parsed.data.entryId,
-      resolveAppUrl(),
-    );
+    const entry = await getEntryForPrint(parsed.data.entryId);
 
     if (!entry) {
       return NextResponse.json(

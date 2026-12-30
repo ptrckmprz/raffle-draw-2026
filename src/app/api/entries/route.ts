@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { EmsUnavailableError } from "@/lib/ems";
 import { listEntries, registerEntry } from "@/lib/entry";
-import { resolveAppUrl } from "@/lib/ticket";
 import {
   listEntriesQuerySchema,
   registerEntrySchema,
@@ -50,7 +49,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = await registerEntry(parsed.data.rfid, resolveAppUrl());
+    const result = await registerEntry(parsed.data.rfid);
 
     if (!result) {
       return NextResponse.json(

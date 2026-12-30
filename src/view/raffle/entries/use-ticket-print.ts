@@ -3,15 +3,16 @@
 import { useCallback, useRef, useState } from "react";
 
 import { usePrintTicket } from "@/hooks/printers/mutations/usePrintTicket";
+import type { PrintTicketResult } from "@/types/printer";
 import type { RaffleEntryDetail } from "@/types/entry";
 
 export type PrintStatus = "idle" | "preparing" | "sent" | "error";
 
-/**
- * Sends the ticket to the server, which builds the PDF and prints it on the
- * selected Windows printer through pdf-to-printer. No browser print dialog is
- * involved.
- */
+export type PrintTicketCallbacks = {
+  onSuccess?: (result: PrintTicketResult) => void;
+  onError?: (message: string) => void;
+};
+
 export function useTicketPrint() {
   const printMutation = usePrintTicket();
   const { mutateAsync } = printMutation;
@@ -23,7 +24,7 @@ export function useTicketPrint() {
   const tokenRef = useRef(0);
 
   const printTicket = useCallback(
-    (entry: RaffleEntryDetail) => {
+    (entry: RaffleEntryDetail, callbacks?: PrintTicketCallbacks) => {
       tokenRef.current += 1;
       const token = tokenRef.current;
 
@@ -33,6 +34,8 @@ export function useTicketPrint() {
 
       void mutateAsync({ entryId: entry.id })
         .then((result) => {
+          callbacks?.onSuccess?.(result);
+
           if (tokenRef.current !== token) {
             return;
           }
@@ -41,16 +44,19 @@ export function useTicketPrint() {
           setPrintStatus("sent");
         })
         .catch((error: unknown) => {
+          const message =
+            error instanceof Error
+              ? error.message
+              : "Unable to print the raffle ticket.";
+
+          callbacks?.onError?.(message);
+
           if (tokenRef.current !== token) {
             return;
           }
 
           setPrintStatus("error");
-          setPrintError(
-            error instanceof Error
-              ? error.message
-              : "Unable to print the raffle ticket.",
-          );
+          setPrintError(message);
         });
     },
     [mutateAsync],

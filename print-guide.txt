@@ -28,12 +28,14 @@ kiosk flags, policies, or extra software are needed.
    constant.
 
 4. TEST
-   Tap the employee ID with the scanner. The entry is saved and the ticket
-   should print immediately with no print preview. To print a copy again,
-   open the entry and choose "Reprint ticket".
+   Tap the employee ID with the scanner. The entry is saved, the ticket
+   pops up with a printing animation, prints immediately with no print
+   preview, and closes itself. Keep tapping cards; there is no Done button.
+   To print a copy again, open the entry and choose "Reprint ticket".
 
 IF PRINTING FAILS
-   The ticket dialog shows the error message.
+   The ticket popup shows the error briefly, then an error alert stays at
+   the top of the page until you dismiss it.
    - Check the server is running on this Windows PC (not Docker/Linux).
    - Open Printer in the header and confirm the active printer name matches
      Windows exactly. Rename it there if needed.
@@ -46,8 +48,6 @@ NOTES
 - To change printers, add the new name in the Printer dialog and click
   "Set active". Deleting the active printer leaves no printer selected until
   another is set.
-- Bookmark for phones to verify printed ticket QR codes:
-  http://<server-ip>:3033/verify/<entry-number>
-  Set APP_URL in .env to the exact base address used in QR codes, for
-  example APP_URL=192.168.66.214:3033. There is no fallback when it is
-  missing.
+- Tickets are pure black line art (no QR code, logo, or color) and show the
+  raffle number twice: once in the main number block and once in the
+  medallion where the QR code used to be.

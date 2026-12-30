@@ -4,10 +4,8 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import { EmsUnavailableError, findEmployeeByRfid } from "@/lib/ems";
 import { getRaffleDb } from "@/lib/raffle-db";
-import { buildQrCodeDataUrl } from "@/lib/ticket";
 import type { PaginatedResponse } from "@/types/api";
 import type {
-  PrintableRaffleEntry,
   RaffleEntry,
   RaffleEntryDetail,
   RegisterEntryResult,
@@ -164,7 +162,6 @@ async function resolvePhotoDataUrl(rfid: string): Promise<string | null> {
 
 async function buildEntryDetail(
   row: EntryRow,
-  appUrl: string,
   knownPhotoDataUrl?: string | null,
 ): Promise<RaffleEntryDetail> {
   const entry = mapEntryRow(row);
@@ -176,26 +173,15 @@ async function buildEntryDetail(
   return {
     ...entry,
     photoDataUrl,
-    qrCodeDataUrl: await buildQrCodeDataUrl(entry.id, appUrl),
   };
 }
 
 export async function getEntryForPrint(
   id: number,
-  appUrl: string,
-): Promise<PrintableRaffleEntry | null> {
+): Promise<RaffleEntry | null> {
   const row = await findEntryRowById(id);
 
-  if (!row) {
-    return null;
-  }
-
-  const entry = mapEntryRow(row);
-
-  return {
-    ...entry,
-    qrCodeDataUrl: await buildQrCodeDataUrl(entry.id, appUrl),
-  };
+  return row ? mapEntryRow(row) : null;
 }
 
 export async function listEntries(
@@ -263,7 +249,6 @@ export async function listEntriesForExport(
 
 export async function getEntryDetail(
   id: number,
-  appUrl: string,
 ): Promise<RaffleEntryDetail | null> {
   const row = await findEntryRowById(id);
 
@@ -271,18 +256,17 @@ export async function getEntryDetail(
     return null;
   }
 
-  return buildEntryDetail(row, appUrl);
+  return buildEntryDetail(row);
 }
 
 export async function registerEntry(
   rfid: string,
-  appUrl: string,
 ): Promise<RegisterEntryResult | null> {
   const existing = await findEntryRowByRfid(rfid);
 
   if (existing) {
     return {
-      entry: await buildEntryDetail(existing, appUrl),
+      entry: await buildEntryDetail(existing),
       alreadyRegistered: true,
     };
   }
@@ -329,7 +313,7 @@ export async function registerEntry(
     }
 
     return {
-      entry: await buildEntryDetail(racedEntry, appUrl),
+      entry: await buildEntryDetail(racedEntry),
       alreadyRegistered: true,
     };
   }
@@ -341,11 +325,7 @@ export async function registerEntry(
   }
 
   return {
-    entry: await buildEntryDetail(
-      insertedRow,
-      appUrl,
-      employee.photoDataUrl,
-    ),
+    entry: await buildEntryDetail(insertedRow, employee.photoDataUrl),
     alreadyRegistered: false,
   };
 }

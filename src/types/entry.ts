@@ -12,11 +12,6 @@ export type RaffleEntry = {
 
 export type RaffleEntryDetail = RaffleEntry & {
   photoDataUrl: string | null;
-  qrCodeDataUrl: string;
-};
-
-export type PrintableRaffleEntry = RaffleEntry & {
-  qrCodeDataUrl: string;
 };
 
 export type RegisterEntryResult = {

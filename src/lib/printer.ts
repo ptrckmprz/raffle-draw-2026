@@ -7,7 +7,7 @@ import type { ResultSetHeader, RowDataPacket } from "mysql2";
 
 import { getRaffleDb } from "@/lib/raffle-db";
 import { buildTicketPdf } from "@/lib/ticket-pdf";
-import type { PrintableRaffleEntry } from "@/types/entry";
+import type { RaffleEntry } from "@/types/entry";
 import type { RafflePrinter } from "@/types/printer";
 import type {
   CreatePrinterInput,
@@ -239,7 +239,7 @@ export async function deletePrinter(id: number): Promise<boolean> {
 }
 
 export async function printEntryTicket(
-  entry: PrintableRaffleEntry,
+  entry: RaffleEntry,
 ): Promise<{ printerName: string }> {
   const printer = await getActivePrinter();
 
