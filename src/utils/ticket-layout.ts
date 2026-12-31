@@ -12,7 +12,7 @@ const ENTRANCE_END = 41; // portrait section
 const HOLDER_LENGTH = 84; // landscape section, measured along the roll
 const HOLDER_END = ENTRANCE_END + HOLDER_LENGTH;
 const STUB_HEIGHT = 16;
-const TAIL = 14; // blank paper so the cutter clears the last stub
+const TAIL = 3; // blank paper so the cutter clears the last stub
 const STUB_LABELS = ["FIRST STUB", "SECOND STUB", "THIRD STUB"];
 
 export const TICKET_HEIGHT_MM =
