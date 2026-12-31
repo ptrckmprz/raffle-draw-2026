@@ -8,11 +8,11 @@ const EDGE = 3; // thermal heads cannot print to the very edge
 const WIDTH = TICKET_WIDTH_MM - EDGE * 2;
 const MID = TICKET_WIDTH_MM / 2;
 
-const ENTRANCE_END = 50; // portrait section
-const HOLDER_LENGTH = 90; // landscape section, measured along the roll
+const ENTRANCE_END = 41; // portrait section
+const HOLDER_LENGTH = 84; // landscape section, measured along the roll
 const HOLDER_END = ENTRANCE_END + HOLDER_LENGTH;
-const STUB_HEIGHT = 20;
-const TAIL = 10; // blank paper so the cutter clears the last stub
+const STUB_HEIGHT = 16;
+const TAIL = 7; // blank paper so the cutter clears the last stub
 const STUB_LABELS = ["FIRST STUB", "SECOND STUB", "THIRD STUB"];
 
 export const TICKET_HEIGHT_MM =
@@ -75,12 +75,12 @@ export function buildTicketLayout(entry: RaffleEntry): TicketOp[] {
 
   // Entrance section
   const ops: TicketOp[] = [
-    text("CASINO PLUS", MID, 10, 17, { spacing: 2.5 }),
-    text("RAFFLE DRAW 2026", MID, 16, 8.5, { spacing: 1.8 }),
-    text("RAFFLE NUMBER", MID, 24.5, 7.5, { spacing: 1.8 }),
-    text(number, MID, 37.5, 40, { maxWidth: 70 }),
-    { type: "line", x1: 20, y1: 41, x2: 58, y2: 41, width: 0.8 },
-    text(name, MID, 46.5, 11, { maxWidth: 70 }),
+    text("CASINO PLUS", MID, 6.5, 17, { spacing: 2.5 }),
+    text("RAFFLE DRAW 2026", MID, 11.5, 8.5, { spacing: 1.8 }),
+    text("RAFFLE NUMBER", MID, 18, 7.5, { spacing: 1.8 }),
+    text(number, MID, 29.5, 38, { maxWidth: 70 }),
+    { type: "line", x1: 20, y1: 32, x2: 58, y2: 32, width: 0.8 },
+    text(name, MID, 37, 11, { maxWidth: 70 }),
     cut(ENTRANCE_END),
   ];
 
@@ -108,7 +108,7 @@ export function buildTicketLayout(entry: RaffleEntry): TicketOp[] {
     const y = 52 + index * 7.2;
     holder.push(
       text(label, 4, y, 7.5, { anchor: "start", spacing: 0.6 }),
-      text(value?.trim() || "—", length - 4, y, 9.5, { anchor: "end", maxWidth: length - 36 }),
+      text(value?.trim() || "—", length - 4, y, 9.5, { anchor: "end", maxWidth: length - 30 }),
       { type: "line", x1: 4, y1: y + 2, x2: length - 4, y2: y + 2, width: 0.8 },
     );
   });
