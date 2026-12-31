@@ -190,24 +190,36 @@ export function TicketPaper({ entry }: TicketPaperProps) {
       >
         <rect width={PAGE_WIDTH} height={PAGE_HEIGHT} fill={PAPER} />
 
-        <rect
-          x={mm(OUTER_FRAME_INSET_MM)}
-          y={mm(OUTER_FRAME_INSET_MM)}
-          width={mm(PAGE_WIDTH_MM - OUTER_FRAME_INSET_MM * 2)}
-          height={mm(PAGE_HEIGHT_MM - OUTER_FRAME_INSET_MM * 2)}
-          fill="none"
-          stroke={BLACK}
-          strokeWidth={2.1}
-        />
-        <rect
-          x={mm(INNER_FRAME_INSET_MM)}
-          y={mm(INNER_FRAME_INSET_MM)}
-          width={mm(PAGE_WIDTH_MM - INNER_FRAME_INSET_MM * 2)}
-          height={mm(PAGE_HEIGHT_MM - INNER_FRAME_INSET_MM * 2)}
-          fill="none"
-          stroke={BLACK}
-          strokeWidth={0.55}
-        />
+        <g stroke={BLACK}>
+          <line
+            x1={mm(OUTER_FRAME_INSET_MM)}
+            y1={mm(OUTER_FRAME_INSET_MM)}
+            x2={mm(PAGE_WIDTH_MM - OUTER_FRAME_INSET_MM)}
+            y2={mm(OUTER_FRAME_INSET_MM)}
+            strokeWidth={2.1}
+          />
+          <line
+            x1={mm(OUTER_FRAME_INSET_MM)}
+            y1={mm(PAGE_HEIGHT_MM - OUTER_FRAME_INSET_MM)}
+            x2={mm(PAGE_WIDTH_MM - OUTER_FRAME_INSET_MM)}
+            y2={mm(PAGE_HEIGHT_MM - OUTER_FRAME_INSET_MM)}
+            strokeWidth={2.1}
+          />
+          <line
+            x1={mm(INNER_FRAME_INSET_MM)}
+            y1={mm(INNER_FRAME_INSET_MM)}
+            x2={mm(PAGE_WIDTH_MM - INNER_FRAME_INSET_MM)}
+            y2={mm(INNER_FRAME_INSET_MM)}
+            strokeWidth={0.55}
+          />
+          <line
+            x1={mm(INNER_FRAME_INSET_MM)}
+            y1={mm(PAGE_HEIGHT_MM - INNER_FRAME_INSET_MM)}
+            x2={mm(PAGE_WIDTH_MM - INNER_FRAME_INSET_MM)}
+            y2={mm(PAGE_HEIGHT_MM - INNER_FRAME_INSET_MM)}
+            strokeWidth={0.55}
+          />
+        </g>
 
         {[
           [5, 5],
@@ -263,23 +275,15 @@ export function TicketPaper({ entry }: TicketPaperProps) {
           {primaryNumber}
         </SvgText>
 
-        <g stroke={BLACK} strokeWidth={0.8}>
-          <line
-            x1={mm(INNER_FRAME_INSET_MM)}
-            y1={mm(38.8)}
-            x2={mm(CENTER_X_MM - 3.8)}
-            y2={mm(38.8)}
-          />
-          <line
-            x1={mm(CENTER_X_MM + 3.8)}
-            y1={mm(38.8)}
-            x2={mm(PAGE_WIDTH_MM - INNER_FRAME_INSET_MM)}
-            y2={mm(38.8)}
-          />
-        </g>
-        <Diamond cx={CENTER_X_MM} cy={38.8} r={1.15} />
-        <Diamond cx={6.2} cy={38.8} r={0.55} />
-        <Diamond cx={71.8} cy={38.8} r={0.55} />
+        <line
+          x1={mm(4.7)}
+          y1={mm(38.8)}
+          x2={mm(PAGE_WIDTH_MM - 4.7)}
+          y2={mm(38.8)}
+          stroke={BLACK}
+          strokeWidth={0.65}
+          strokeDasharray="2.4 2"
+        />
 
         <rect
           x={mm(medallion.x)}
@@ -413,18 +417,6 @@ export function TicketPaper({ entry }: TicketPaperProps) {
 
           return (
             <g key={label}>
-              <circle
-                cx={mm(OUTER_FRAME_INSET_MM)}
-                cy={mm(top)}
-                r={mm(1.9)}
-                fill={PAPER}
-              />
-              <circle
-                cx={mm(PAGE_WIDTH_MM - OUTER_FRAME_INSET_MM)}
-                cy={mm(top)}
-                r={mm(1.9)}
-                fill={PAPER}
-              />
               <line
                 x1={mm(4.7)}
                 y1={mm(top)}

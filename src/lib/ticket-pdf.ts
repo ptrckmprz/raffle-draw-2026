@@ -204,26 +204,34 @@ export async function buildTicketPdf(entry: RaffleEntry): Promise<Buffer> {
 
     doc.rect(0, 0, PAGE_WIDTH, PAGE_HEIGHT).fill(PAPER);
 
-    doc
-      .save()
-      .lineWidth(2.1)
-      .strokeColor(BLACK)
-      .rect(
-        mmToPt(OUTER_FRAME_INSET_MM),
-        mmToPt(OUTER_FRAME_INSET_MM),
-        mmToPt(PAGE_WIDTH_MM - OUTER_FRAME_INSET_MM * 2),
-        mmToPt(PAGE_HEIGHT_MM - OUTER_FRAME_INSET_MM * 2),
-      )
-      .stroke()
-      .lineWidth(0.55)
-      .rect(
-        mmToPt(INNER_FRAME_INSET_MM),
-        mmToPt(INNER_FRAME_INSET_MM),
-        mmToPt(PAGE_WIDTH_MM - INNER_FRAME_INSET_MM * 2),
-        mmToPt(PAGE_HEIGHT_MM - INNER_FRAME_INSET_MM * 2),
-      )
-      .stroke()
-      .restore();
+    line(
+      OUTER_FRAME_INSET_MM,
+      OUTER_FRAME_INSET_MM,
+      PAGE_WIDTH_MM - OUTER_FRAME_INSET_MM,
+      OUTER_FRAME_INSET_MM,
+      2.1,
+    );
+    line(
+      OUTER_FRAME_INSET_MM,
+      PAGE_HEIGHT_MM - OUTER_FRAME_INSET_MM,
+      PAGE_WIDTH_MM - OUTER_FRAME_INSET_MM,
+      PAGE_HEIGHT_MM - OUTER_FRAME_INSET_MM,
+      2.1,
+    );
+    line(
+      INNER_FRAME_INSET_MM,
+      INNER_FRAME_INSET_MM,
+      PAGE_WIDTH_MM - INNER_FRAME_INSET_MM,
+      INNER_FRAME_INSET_MM,
+      0.55,
+    );
+    line(
+      INNER_FRAME_INSET_MM,
+      PAGE_HEIGHT_MM - INNER_FRAME_INSET_MM,
+      PAGE_WIDTH_MM - INNER_FRAME_INSET_MM,
+      PAGE_HEIGHT_MM - INNER_FRAME_INSET_MM,
+      0.55,
+    );
 
     for (const [x, y] of [
       [5, 5],
@@ -261,11 +269,7 @@ export async function buildTicketPdf(entry: RaffleEntry): Promise<Buffer> {
       0.5,
     );
 
-    line(INNER_FRAME_INSET_MM, 38.8, CENTER_X_MM - 3.8, 38.8, 0.8);
-    line(CENTER_X_MM + 3.8, 38.8, PAGE_WIDTH_MM - INNER_FRAME_INSET_MM, 38.8, 0.8);
-    diamond(CENTER_X_MM, 38.8, 1.15);
-    diamond(6.2, 38.8, 0.55);
-    diamond(71.8, 38.8, 0.55);
+    dashedLine(4.7, PAGE_WIDTH_MM - 4.7, 38.8);
 
     const medallion = {
       x: 18,
@@ -397,8 +401,6 @@ export async function buildTicketPdf(entry: RaffleEntry): Promise<Buffer> {
       const top = STUB_TOP_MM + index * STUB_HEIGHT_MM;
       const centerY = top + STUB_HEIGHT_MM / 2;
 
-      whiteDisc(OUTER_FRAME_INSET_MM, top, 1.9);
-      whiteDisc(PAGE_WIDTH_MM - OUTER_FRAME_INSET_MM, top, 1.9);
       dashedLine(4.7, PAGE_WIDTH_MM - 4.7, top);
 
       const labelSize = 8;
