@@ -124,5 +124,8 @@ export function buildTicketLayout(entry: RaffleEntry): TicketOp[] {
     );
   });
 
+  // Closing cut line at the very end so the printer feeds past the third stub
+  ops.push(cut(TICKET_HEIGHT_MM - EDGE));
+
   return ops;
 }
