@@ -8,14 +8,15 @@ const EDGE = 3; // thermal heads cannot print to the very edge
 const WIDTH = TICKET_WIDTH_MM - EDGE * 2;
 const MID = TICKET_WIDTH_MM / 2;
 
-const ENTRANCE_END = 52; // portrait section
-const HOLDER_LENGTH = 104; // landscape section, measured along the roll
+const ENTRANCE_END = 50; // portrait section
+const HOLDER_LENGTH = 90; // landscape section, measured along the roll
 const HOLDER_END = ENTRANCE_END + HOLDER_LENGTH;
-const STUB_HEIGHT = 25;
+const STUB_HEIGHT = 20;
+const TAIL = 10; // blank paper so the cutter clears the last stub
 const STUB_LABELS = ["FIRST STUB", "SECOND STUB", "THIRD STUB"];
 
 export const TICKET_HEIGHT_MM =
-  HOLDER_END + STUB_HEIGHT * STUB_LABELS.length + 1;
+  HOLDER_END + STUB_HEIGHT * STUB_LABELS.length + TAIL;
 
 export type TextOp = {
   type: "text";
