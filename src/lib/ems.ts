@@ -6,7 +6,6 @@ import { getEmsDbConnection } from "@/lib/db-config";
 
 type EmployeeRow = RowDataPacket & {
   FName: string | null;
-  MName: string | null;
   LName: string | null;
   Department_type: string | null;
   Position_type: string | null;
@@ -110,7 +109,6 @@ export async function findEmployeeByRfid(
       `
         SELECT
           emp.FName,
-          emp.MName,
           emp.LName,
           emp.Department_type,
           emp.Position_type,
@@ -137,7 +135,7 @@ export async function findEmployeeByRfid(
     return {
       rfid: row.employee_rfid,
       employeeId: row.employee_id == null ? "" : String(row.employee_id),
-      fullName: [row.FName, row.MName, row.LName]
+      fullName: [row.FName, row.LName]
         .map((part) => text(part))
         .filter(Boolean)
         .join(" "),

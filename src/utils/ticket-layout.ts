@@ -59,7 +59,12 @@ export function fitText(
 
 export function buildTicketLayout(entry: RaffleEntry): TicketOp[] {
   const number = `#${entry.raffleNo}`;
-  const name = (entry.fullName?.trim() || "—").toUpperCase();
+  const nameParts = (entry.fullName ?? "").trim().split(/\s+/).filter(Boolean);
+  const name = (
+    nameParts.length <= 2
+      ? nameParts.join(" ")
+      : `${nameParts[0]} ${nameParts[nameParts.length - 1]}`
+  ).toUpperCase() || "—";
 
   const text = (
     value: string,
