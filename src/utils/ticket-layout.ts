@@ -8,11 +8,11 @@ const EDGE = 3; // thermal heads cannot print to the very edge
 const WIDTH = TICKET_WIDTH_MM - EDGE * 2;
 const MID = TICKET_WIDTH_MM / 2;
 
-const ENTRANCE_END = 41; // portrait section
+const ENTRANCE_END = 34; // portrait section
 const HOLDER_LENGTH = 84; // landscape section, measured along the roll
 const HOLDER_END = ENTRANCE_END + HOLDER_LENGTH;
 const STUB_HEIGHT = 16;
-const TAIL = 7; // blank paper so the cutter clears the last stub
+const TAIL = 14; // blank paper so the cutter clears the last stub
 const STUB_LABELS = ["FIRST STUB", "SECOND STUB", "THIRD STUB"];
 
 export const TICKET_HEIGHT_MM =
@@ -75,12 +75,12 @@ export function buildTicketLayout(entry: RaffleEntry): TicketOp[] {
 
   // Entrance section
   const ops: TicketOp[] = [
-    text("CASINO PLUS", MID, 6.5, 17, { spacing: 2.5 }),
-    text("RAFFLE DRAW 2026", MID, 11.5, 8.5, { spacing: 1.8 }),
-    text("RAFFLE NUMBER", MID, 18, 7.5, { spacing: 1.8 }),
-    text(number, MID, 29.5, 38, { maxWidth: 70 }),
-    { type: "line", x1: 20, y1: 32, x2: 58, y2: 32, width: 0.8 },
-    text(name, MID, 37, 11, { maxWidth: 70 }),
+    text("CASINO PLUS", MID, 5.4, 17, { spacing: 2.5 }),
+    text("RAFFLE DRAW 2026", MID, 9.9, 8.5, { spacing: 1.8 }),
+    text("RAFFLE NUMBER", MID, 14.8, 7.5, { spacing: 1.8 }),
+    text(number, MID, 26, 38, { maxWidth: 70 }),
+    { type: "line", x1: 20, y1: 28.3, x2: 58, y2: 28.3, width: 0.8 },
+    text(name, MID, 32.7, 11, { maxWidth: 70 }),
     cut(ENTRANCE_END),
   ];
 
