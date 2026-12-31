@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useCallback, useRef, useState } from "react";
 import {
-  IconChevronDown,
   IconChevronRight,
   IconFileSpreadsheet,
   IconPrinter,
@@ -30,13 +29,11 @@ import {
 } from "@/components/wensity/table";
 import { useRegisterEntry } from "@/hooks/entries/mutations/useRegisterEntry";
 import { useEntries } from "@/hooks/entries/queries/useEntries";
-import { usePrinters } from "@/hooks/printers/queries/usePrinters";
 import type { RaffleEntryDetail } from "@/types/entry";
 import { formatEntryDate, formatEntryTime } from "@/utils/format-date";
 import type { EntrySortField, SortOrder } from "@/validations/entry";
 
 import { EntryDetailsDialog } from "./entry-details-dialog";
-import { PrinterSettingsDialog } from "./printer-settings-dialog";
 import {
   TicketPopup,
   type TicketPopupMode,
@@ -55,7 +52,11 @@ type PrintAlert = {
   message: string;
 };
 
-export function EntriesView() {
+type EntriesViewProps = {
+  printerName: string | null;
+};
+
+export function EntriesView({ printerName }: EntriesViewProps) {
   const [scanError, setScanError] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState("");
   const [page, setPage] = useState(1);
@@ -64,7 +65,6 @@ export function EntriesView() {
   const [ticket, setTicket] = useState<TicketPopupState | null>(null);
   const [printAlert, setPrintAlert] = useState<PrintAlert | null>(null);
   const [selectedEntryId, setSelectedEntryId] = useState<number | null>(null);
-  const [printerSettingsOpen, setPrinterSettingsOpen] = useState(false);
   const ticketSeqRef = useRef(0);
 
   const debouncedSearch = useDebouncedValue(
@@ -73,8 +73,6 @@ export function EntriesView() {
   );
 
   const registerEntry = useRegisterEntry();
-  const printersQuery = usePrinters();
-  const activePrinter = printersQuery.data?.activePrinter ?? null;
   const {
     printStatus,
     printError,
@@ -165,8 +163,7 @@ export function EntriesView() {
   }
 
   useKeyboardScan({
-    enabled:
-      selectedEntryId === null && !printerSettingsOpen && !isScanLocked,
+    enabled: selectedEntryId === null && !isScanLocked,
     onScan: (code) => {
       void handleScan(code);
     },
@@ -221,24 +218,16 @@ export function EntriesView() {
             </div>
           </div>
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPrinterSettingsOpen(true)}
-            leftIcon={<IconPrinter aria-hidden="true" />}
-            rightIcon={<IconChevronDown aria-hidden="true" />}
-            className="min-w-0 max-w-[60%] sm:max-w-xs"
-            aria-label="Printer settings"
+          <div
+            aria-label="Configured printer"
+            className="flex min-w-0 max-w-[60%] items-center gap-2 rounded-[var(--primitive-radius-control)] border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm text-[var(--muted-foreground)] sm:max-w-xs"
           >
+            <IconPrinter aria-hidden="true" className="size-4 shrink-0" />
             <span className="min-w-0 truncate">
               <span className="hidden md:inline">Printer: </span>
-              {printersQuery.isPending
-                ? "Loading…"
-                : printersQuery.isError
-                  ? "Printer settings unavailable"
-                  : (activePrinter?.name ?? "No printer selected")}
+              {printerName ?? "Not configured"}
             </span>
-          </Button>
+          </div>
         </div>
       </header>
 
@@ -589,7 +578,7 @@ export function EntriesView() {
         printStatus={printStatus}
         printError={printError}
         printedPrinterName={printedPrinterName}
-        printerName={activePrinter?.name ?? null}
+        printerName={printerName}
         onDismissed={handleTicketDismissed}
       />
 
@@ -597,11 +586,6 @@ export function EntriesView() {
         entryId={selectedEntryId}
         onClose={() => setSelectedEntryId(null)}
         onReprint={handleReprintFromDetails}
-      />
-
-      <PrinterSettingsDialog
-        open={printerSettingsOpen}
-        onOpenChange={setPrinterSettingsOpen}
       />
     </div>
   );

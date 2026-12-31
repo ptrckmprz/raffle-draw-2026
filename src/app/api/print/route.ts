@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { getEntryForPrint } from "@/lib/entry";
 import {
-  NoActivePrinterError,
+  NoPrinterConfiguredError,
   printEntryTicket,
   PrintingUnavailableError,
   TicketPrintFailedError,
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
       message: `Ticket printed on ${printerName}.`,
     });
   } catch (error) {
-    if (error instanceof NoActivePrinterError) {
+    if (error instanceof NoPrinterConfiguredError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 

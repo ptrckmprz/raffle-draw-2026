@@ -2,8 +2,8 @@ CASINO PLUS RAFFLE DRAW 2026 — WINDOWS PRINTING GUIDE
 =====================================================
 
 The app and the printer run on the same Windows PC. The server builds the
-ticket PDF and sends it directly to the selected Windows printer. No Chrome
-kiosk flags, policies, or extra software are needed.
+ticket PDF and sends it directly to the Windows printer named in PRINTER in
+.env. No Chrome kiosk flags, policies, or extra software are needed.
 
 1. RUN THE APP ON THE PRINTING PC
    On the Windows PC that has the printer installed:
@@ -13,12 +13,12 @@ kiosk flags, policies, or extra software are needed.
      pnpm start
    Open http://localhost:3033 in normal Chrome.
 
-2. ADD THE PRINTER IN THE APP
-   Click the Printer button in the header.
-   Type the printer name exactly as Windows shows it, for example:
-     Tysso Thermal Receipt Printer
-   Click "Add printer". The first printer added becomes active automatically.
-   You can save several printers and use "Set active" to switch.
+2. SET THE PRINTER IN .env
+   In the .env file in the app folder, set PRINTER to the printer name exactly
+   as Windows shows it, for example:
+     PRINTER=Tysso Thermal Receipt Printer
+   Restart the app after changing .env. The header shows the configured
+   printer name read-only.
 
 3. SET THE PRINTER PAPER SIZE
    In the printer's Printing preferences in Windows, select the roll paper
@@ -37,17 +37,14 @@ IF PRINTING FAILS
    The ticket popup shows the error briefly, then an error alert stays at
    the top of the page until you dismiss it.
    - Check the server is running on this Windows PC (not Docker/Linux).
-   - Open Printer in the header and confirm the active printer name matches
-     Windows exactly. Rename it there if needed.
+   - Check the PRINTER value in .env matches Windows exactly, then restart.
    - Check the printer is on, has paper, and its queue is not paused.
    - Confirm the driver's paper size matches "Roll Paper 100 x 400 mm".
 
 NOTES
 - The app confirms the job was sent to the Windows print queue, not that
   paper physically came out.
-- To change printers, add the new name in the Printer dialog and click
-  "Set active". Deleting the active printer leaves no printer selected until
-  another is set.
+- To change printers, update PRINTER in .env and restart the app.
 - Tickets are pure black line art (no QR code, logo, or color) and show the
   raffle number twice: once in the main number block and once in the
   medallion where the QR code used to be.
