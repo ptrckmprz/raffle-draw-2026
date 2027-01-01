@@ -24,12 +24,12 @@ const bebasNeue = Bebas_Neue({
 
 export const metadata: Metadata = {
   title: {
-    default: "Casino Plus | Raffle Draw 2026",
-    template: "%s | Casino Plus Raffle Draw 2026",
+    default: "Casino Plus | Raffle Draw 2027",
+    template: "%s | Casino Plus Raffle Draw 2027",
   },
   description:
     "Casino Plus employee raffle draw registration, printing, and verification.",
-  applicationName: "Casino Plus Raffle Draw 2026",
+  applicationName: "Casino Plus Raffle Draw 2027",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

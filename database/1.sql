@@ -1,4 +1,4 @@
--- Raffle Draw 2026 schema
+-- Raffle Draw 2027 schema
 -- Target database: the raffle draw database configured in LOCAL_DATABASE_NAME.
 -- Apply with:
 --   mysql -u <user> -p <raffle_database_name> < database/1.sql

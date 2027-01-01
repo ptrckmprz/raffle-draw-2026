@@ -78,7 +78,7 @@ export function buildTicketLayout(entry: RaffleEntry): TicketOp[] {
 
   const ops: TicketOp[] = [
     text("CASINO PLUS", MID, 6.5, 17, { spacing: 2.5 }),
-    text("RAFFLE DRAW 2026", MID, 11.5, 8.5, { spacing: 1.8 }),
+    text("RAFFLE DRAW 2027", MID, 11.5, 8.5, { spacing: 1.8 }),
     text("RAFFLE NUMBER", MID, 18, 7.5, { spacing: 1.8 }),
     text(number, MID, 29.5, 38, { maxWidth: 70 }),
     { type: "line", x1: 20, y1: 32, x2: 58, y2: 32, width: 0.8 },
@@ -91,7 +91,7 @@ export function buildTicketLayout(entry: RaffleEntry): TicketOp[] {
   const center = length / 2;
   const holder: TicketOp[] = [
     text("CASINO PLUS", 4, 7, 12, { anchor: "start", spacing: 1.5 }),
-    text("RAFFLE DRAW 2026", length - 4, 6.8, 8, { anchor: "end", spacing: 1 }),
+    text("RAFFLE DRAW 2027", length - 4, 6.8, 8, { anchor: "end", spacing: 1 }),
     { type: "line", x1: 4, y1: 10, x2: length - 4, y2: 10, width: 0.8 },
     text("RAFFLE NUMBER", center, 17, 7.5, { spacing: 1.8 }),
     text(number, center, 31, 40, { maxWidth: length - 16 }),

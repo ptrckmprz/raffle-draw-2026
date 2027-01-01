@@ -9,7 +9,7 @@ export async function buildEntriesWorkbook(
   entries: RaffleEntry[],
 ): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Casino Plus Raffle Draw 2026";
+  workbook.creator = "Casino Plus Raffle Draw 2027";
   workbook.created = new Date();
 
   const worksheet = workbook.addWorksheet("Raffle Entries", {

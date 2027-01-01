@@ -281,7 +281,7 @@ export function EntriesView({ printerName }: EntriesViewProps) {
             <div className="hidden h-8 w-px bg-[var(--border-strong)] sm:block" />
             <div className="min-w-0">
               <p className="truncate font-[family-name:var(--font-display)] text-xl leading-none tracking-[0.055em] text-[var(--foreground)] sm:text-2xl">
-                Raffle Draw 2026
+                Raffle Draw 2027
               </p>
             </div>
           </div>
