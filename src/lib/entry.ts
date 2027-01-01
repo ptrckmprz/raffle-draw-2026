@@ -11,7 +11,11 @@ import type {
   RegisterEntryResult,
 } from "@/types/entry";
 import { formatRaffleNo } from "@/utils/format-raffle-number";
-import type { ListEntriesQuery } from "@/validations/entry";
+import type {
+  ExportEntriesQuery,
+  ListEntriesQuery,
+  UpdateEntryWinnerInput,
+} from "@/validations/entry";
 
 type EntryRow = RowDataPacket & {
   id: number | string;
@@ -20,6 +24,8 @@ type EntryRow = RowDataPacket & {
   full_name: string;
   department: string | null;
   position: string | null;
+  won: number | boolean;
+  prize: string | null;
   created_at: Date | string;
 };
 
@@ -27,7 +33,7 @@ type CountRow = RowDataPacket & {
   total: number | string;
 };
 
-type SearchFilter = {
+type EntriesFilter = {
   whereSql: string;
   params: Array<string | number>;
 };
@@ -46,6 +52,8 @@ const ENTRY_COLUMNS = `
   full_name,
   department,
   position,
+  won,
+  prize,
   created_at
 `;
 
@@ -77,44 +85,61 @@ function mapEntryRow(row: EntryRow): RaffleEntry {
     fullName: row.full_name,
     department: row.department ?? "",
     position: row.position ?? "",
+    won: Boolean(row.won),
+    prize: row.prize ?? null,
     createdAt: toIsoString(row.created_at),
   };
 }
 
-function buildSearchFilter(search: string): SearchFilter | null {
+function buildEntriesFilter(
+  search: string,
+  won: ListEntriesQuery["won"],
+): EntriesFilter | null {
+  const conditions: string[] = [];
+  const params: Array<string | number> = [];
   const trimmed = search.trim();
 
-  if (!trimmed) {
+  if (trimmed) {
+    const pattern = `%${trimmed}%`;
+    const searchConditions = [
+      "full_name LIKE ?",
+      "department LIKE ?",
+      "position LIKE ?",
+      "employee_id LIKE ?",
+      "LPAD(id, 4, '0') LIKE ?",
+    ];
+    const searchParams: Array<string | number> = [
+      pattern,
+      pattern,
+      pattern,
+      pattern,
+      pattern,
+    ];
+
+    if (/^\d+$/.test(trimmed)) {
+      const numericSearch = Number(trimmed);
+
+      if (Number.isSafeInteger(numericSearch) && numericSearch > 0) {
+        searchConditions.push("id = ?");
+        searchParams.push(numericSearch);
+      }
+    }
+
+    conditions.push(`(${searchConditions.join(" OR ")})`);
+    params.push(...searchParams);
+  }
+
+  if (won === "won" || won === "not-won") {
+    conditions.push("won = ?");
+    params.push(won === "won" ? 1 : 0);
+  }
+
+  if (conditions.length === 0) {
     return null;
   }
 
-  const pattern = `%${trimmed}%`;
-  const conditions = [
-    "full_name LIKE ?",
-    "department LIKE ?",
-    "position LIKE ?",
-    "employee_id LIKE ?",
-    "LPAD(id, 4, '0') LIKE ?",
-  ];
-  const params: Array<string | number> = [
-    pattern,
-    pattern,
-    pattern,
-    pattern,
-    pattern,
-  ];
-
-  if (/^\d+$/.test(trimmed)) {
-    const numericSearch = Number(trimmed);
-
-    if (Number.isSafeInteger(numericSearch) && numericSearch > 0) {
-      conditions.push("id = ?");
-      params.push(numericSearch);
-    }
-  }
-
   return {
-    whereSql: `WHERE (${conditions.join(" OR ")})`,
+    whereSql: `WHERE ${conditions.join(" AND ")}`,
     params,
   };
 }
@@ -187,7 +212,7 @@ export async function getEntryForPrint(
 export async function listEntries(
   query: ListEntriesQuery,
 ): Promise<PaginatedResponse<RaffleEntry>> {
-  const filter = buildSearchFilter(query.search);
+  const filter = buildEntriesFilter(query.search, query.won);
   const whereSql = filter?.whereSql ?? "";
   const filterParams = filter?.params ?? [];
   const sortColumn = SORT_COLUMNS[query.sort];
@@ -228,9 +253,9 @@ export async function listEntries(
 }
 
 export async function listEntriesForExport(
-  search: string,
+  query: ExportEntriesQuery,
 ): Promise<RaffleEntry[]> {
-  const filter = buildSearchFilter(search);
+  const filter = buildEntriesFilter(query.search, query.won);
   const whereSql = filter?.whereSql ?? "";
   const params = filter?.params ?? [];
 
@@ -328,4 +353,30 @@ export async function registerEntry(
     entry: await buildEntryDetail(insertedRow, employee.photoDataUrl),
     alreadyRegistered: false,
   };
+}
+
+export async function updateEntryWinner(
+  id: number,
+  input: UpdateEntryWinnerInput,
+): Promise<RaffleEntryDetail | null> {
+  const existing = await findEntryRowById(id);
+
+  if (!existing) {
+    return null;
+  }
+
+  const prize = input.won ? (input.prize?.trim() ?? null) : null;
+
+  await getRaffleDb().query<ResultSetHeader>(
+    `UPDATE raffle_entries SET won = ?, prize = ? WHERE id = ?`,
+    [input.won ? 1 : 0, prize, id],
+  );
+
+  const updatedRow = await findEntryRowById(id);
+
+  if (!updatedRow) {
+    return null;
+  }
+
+  return buildEntryDetail(updatedRow);
 }

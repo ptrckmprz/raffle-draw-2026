@@ -9,10 +9,13 @@ export const ENTRY_SORT_FIELDS = [
 
 export const SORT_ORDERS = ["asc", "desc"] as const;
 
+export const ENTRY_WON_FILTERS = ["all", "won", "not-won"] as const;
+
 export const ENTRY_PAGE_SIZES = [10, 20, 50, 100] as const;
 
 export type EntrySortField = (typeof ENTRY_SORT_FIELDS)[number];
 export type SortOrder = (typeof SORT_ORDERS)[number];
+export type EntryWonFilter = (typeof ENTRY_WON_FILTERS)[number];
 
 function toOptionalNumber(value: unknown) {
   if (value === undefined || value === null || value === "") {
@@ -79,7 +82,30 @@ export const listEntriesQuerySchema = z.object({
     .enum(SORT_ORDERS, { error: "Invalid sort order." })
     .optional()
     .default("desc"),
+  won: z
+    .enum(ENTRY_WON_FILTERS, { error: "Invalid won filter." })
+    .optional()
+    .default("all"),
 });
+
+export const updateEntryWinnerSchema = z
+  .object({
+    won: z.boolean({ error: "Won is required." }),
+    prize: z
+      .string()
+      .trim()
+      .max(255, "Prize must be 255 characters or fewer.")
+      .optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.won && !value.prize) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["prize"],
+        message: "Prize is required when the employee won.",
+      });
+    }
+  });
 
 export const exportEntriesQuerySchema = z.object({
   search: z
@@ -88,8 +114,15 @@ export const exportEntriesQuerySchema = z.object({
     .max(100, "Search must be 100 characters or fewer.")
     .optional()
     .default(""),
+  won: z
+    .enum(ENTRY_WON_FILTERS, { error: "Invalid won filter." })
+    .optional()
+    .default("all"),
 });
 
 export type RegisterEntryInput = z.infer<typeof registerEntrySchema>;
 export type ListEntriesQuery = z.infer<typeof listEntriesQuerySchema>;
 export type ExportEntriesQuery = z.infer<typeof exportEntriesQuerySchema>;
+export type UpdateEntryWinnerInput = z.infer<
+  typeof updateEntryWinnerSchema
+>;

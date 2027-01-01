@@ -29,6 +29,10 @@ function buildQueryString(params: ListEntriesParams): string {
     searchParams.set("order", params.order);
   }
 
+  if (params.won && params.won !== "all") {
+    searchParams.set("won", params.won);
+  }
+
   return searchParams.toString();
 }
 

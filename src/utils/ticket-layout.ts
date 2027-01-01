@@ -1,18 +1,16 @@
 import type { RaffleEntry } from "@/types/entry";
 
-/** Single source of truth for the PDF and the on-screen preview.
- *  Positions are in mm, font sizes and line widths in pt. */
 export const TICKET_WIDTH_MM = 78;
 
-const EDGE = 3; // thermal heads cannot print to the very edge
+const EDGE = 3;
 const WIDTH = TICKET_WIDTH_MM - EDGE * 2;
 const MID = TICKET_WIDTH_MM / 2;
 
-const ENTRANCE_END = 41; // portrait section
-const HOLDER_LENGTH = 84; // landscape section, measured along the roll
+const ENTRANCE_END = 41;
+const HOLDER_LENGTH = 84;
 const HOLDER_END = ENTRANCE_END + HOLDER_LENGTH;
 const STUB_HEIGHT = 16;
-const TAIL = 3; // blank paper so the cutter clears the last stub
+const TAIL = 3;
 const STUB_LABELS = ["FIRST STUB", "SECOND STUB", "THIRD STUB"];
 
 export const TICKET_HEIGHT_MM =
@@ -22,11 +20,11 @@ export type TextOp = {
   type: "text";
   text: string;
   x: number;
-  y: number; // baseline
+  y: number;
   size: number;
   spacing?: number;
   anchor?: "start" | "middle" | "end";
-  maxWidth?: number; // shrinks, then truncates
+  maxWidth?: number;
   inverted?: boolean;
 };
 
@@ -35,11 +33,11 @@ export type TicketOp =
   | { type: "line"; x1: number; y1: number; x2: number; y2: number; width: number; dashed?: boolean }
   | { type: "rect"; x: number; y: number; w: number; h: number; width?: number; fill?: boolean }
   | { type: "diamond"; x: number; y: number; r: number }
-  | { type: "rotated"; x: number; y: number; ops: TicketOp[] }; // 90° clockwise
+  | { type: "rotated"; x: number; y: number; ops: TicketOp[] };
 
 export function fitText(
   op: TextOp,
-  measure: (text: string, size: number, spacing: number) => number, // returns mm
+  measure: (text: string, size: number, spacing: number) => number,
 ): { text: string; size: number } {
   const spacing = op.spacing ?? 0;
   let { text, size } = op;
@@ -78,7 +76,6 @@ export function buildTicketLayout(entry: RaffleEntry): TicketOp[] {
     type: "line", x1: 0, y1: y, x2: TICKET_WIDTH_MM, y2: y, width: 0.9, dashed: true,
   });
 
-  // Entrance section
   const ops: TicketOp[] = [
     text("CASINO PLUS", MID, 6.5, 17, { spacing: 2.5 }),
     text("RAFFLE DRAW 2026", MID, 11.5, 8.5, { spacing: 1.8 }),
@@ -89,7 +86,6 @@ export function buildTicketLayout(entry: RaffleEntry): TicketOp[] {
     cut(ENTRANCE_END),
   ];
 
-  // Employee section, drawn sideways: u runs along the roll, v across it
   const length = HOLDER_LENGTH - 5;
   const across = WIDTH;
   const center = length / 2;
@@ -120,7 +116,6 @@ export function buildTicketLayout(entry: RaffleEntry): TicketOp[] {
 
   ops.push({ type: "rotated", x: TICKET_WIDTH_MM - EDGE, y: ENTRANCE_END + 2.5, ops: holder });
 
-  // Stubs
   STUB_LABELS.forEach((label, index) => {
     const top = HOLDER_END + index * STUB_HEIGHT;
     ops.push(
@@ -129,7 +124,6 @@ export function buildTicketLayout(entry: RaffleEntry): TicketOp[] {
     );
   });
 
-  // Closing cut line at the very end so the printer feeds past the third stub
   ops.push(cut(TICKET_HEIGHT_MM - EDGE));
 
   return ops;

@@ -38,11 +38,6 @@ function requireEnv(value: string | undefined, name: string): string {
   return value;
 }
 
-/**
- * Raffle database (the only database this app writes to).
- * Supports the raffle-draw .env layout first (DATABASE_URL / DB_*), then the
- * LOCAL_DATABASE_* names used by the earlier deployment.
- */
 export function getRaffleDbConnection(): PoolOptions {
   if (process.env.LOCAL_DATABASE_HOST) {
     return {
@@ -76,10 +71,6 @@ export function getRaffleDbConnection(): PoolOptions {
   );
 }
 
-/**
- * EMS database (read-only employee lookups).
- * Supports EMS_DATABASE_URL first, then the DATABASE_* names used earlier.
- */
 export function getEmsDbConnection(): PoolOptions {
   if (process.env.EMS_DATABASE_URL) {
     return parseMysqlUrl(process.env.EMS_DATABASE_URL, "EMS_DATABASE_URL");

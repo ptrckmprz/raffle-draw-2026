@@ -86,5 +86,3 @@ export async function printEntryTicket(
 
   return { printerName };
 }
-
-// PRINTER=Tysso Thermal Receipt Printer

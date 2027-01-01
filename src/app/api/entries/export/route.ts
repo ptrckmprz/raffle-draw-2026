@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const entries = await listEntriesForExport(parsed.data.search);
+    const entries = await listEntriesForExport(parsed.data);
     const workbook = await buildEntriesWorkbook(entries);
     const filename = `casino-plus-raffle-entries-${format(new Date(), "yyyy-MM-dd")}.xlsx`;
 

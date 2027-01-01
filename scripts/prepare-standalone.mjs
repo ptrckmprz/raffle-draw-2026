@@ -30,8 +30,6 @@ if (await exists(path.join(root, ".next", "static"))) {
   );
 }
 
-// Next copies .env / .env.production into standalone output. Never ship secrets;
-// provide environment variables at runtime instead.
 for (const file of [".env", ".env.production"]) {
   await rm(path.join(standaloneDir, file), { force: true });
 }

@@ -43,9 +43,6 @@ function createEmsPool(): Pool {
   });
 }
 
-/**
- * Created on first use so `next build` does not need runtime EMS credentials.
- */
 function getEmsDb(): Pool {
   if (!globalForEms.emsDbPool) {
     globalForEms.emsDbPool = createEmsPool();
@@ -98,9 +95,6 @@ function toPhotoDataUrl(image: EmployeeRow["emp_image"]): string | null {
   return `data:${imageMimeType(bytes)};base64,${bytes.toString("base64")}`;
 }
 
-/**
- * Read-only EMS lookup. EMS must never receive writes from this application.
- */
 export async function findEmployeeByRfid(
   rfid: string,
 ): Promise<EmsEmployee | null> {

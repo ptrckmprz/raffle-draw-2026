@@ -24,11 +24,6 @@ function createRaffleDbPool(): Pool {
   return pool;
 }
 
-/**
- * Created on first use, not at module import time. `next build` imports route
- * modules without runtime database credentials; connections are only needed
- * once a request actually runs.
- */
 export function getRaffleDb(): Pool {
   if (!globalForRaffleDb.raffleDbPool) {
     globalForRaffleDb.raffleDbPool = createRaffleDbPool();

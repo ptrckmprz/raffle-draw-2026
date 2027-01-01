@@ -1,4 +1,8 @@
-import type { EntrySortField, SortOrder } from "@/validations/entry";
+import type {
+  EntrySortField,
+  EntryWonFilter,
+  SortOrder,
+} from "@/validations/entry";
 
 export type RaffleEntry = {
   id: number;
@@ -7,6 +11,8 @@ export type RaffleEntry = {
   fullName: string;
   department: string;
   position: string;
+  won: boolean;
+  prize: string | null;
   createdAt: string;
 };
 
@@ -25,4 +31,5 @@ export type ListEntriesParams = {
   pageSize?: number;
   sort?: EntrySortField;
   order?: SortOrder;
+  won?: EntryWonFilter;
 };

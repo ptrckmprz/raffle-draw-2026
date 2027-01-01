@@ -23,6 +23,8 @@ export async function buildEntriesWorkbook(
     { header: "Employee ID", key: "employeeId", width: 18 },
     { header: "Department", key: "department", width: 28 },
     { header: "Position", key: "position", width: 28 },
+    { header: "Won", key: "won", width: 10 },
+    { header: "Prize", key: "prize", width: 28 },
     { header: "Registered Date", key: "registeredDate", width: 18 },
     { header: "Registered Time", key: "registeredTime", width: 16 },
   ];
@@ -45,6 +47,8 @@ export async function buildEntriesWorkbook(
       employeeId: entry.employeeId,
       department: entry.department,
       position: entry.position,
+      won: entry.won ? "Yes" : "No",
+      prize: entry.prize ?? "",
       registeredDate: formatEntryDate(entry.createdAt),
       registeredTime: formatEntryTime(entry.createdAt),
     });

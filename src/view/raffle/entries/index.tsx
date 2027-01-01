@@ -9,16 +9,19 @@ import {
   IconRefresh,
   IconSearch,
   IconTicket,
+  IconTrophy,
   IconX,
 } from "@tabler/icons-react";
 
 import { Alert } from "@/components/wensity/alert";
+import { Badge } from "@/components/wensity/badge";
 import { Button, buttonSurface, buttonVariants } from "@/components/wensity/button";
 import {
   EmptyState,
   EmptyStateIllustration,
 } from "@/components/wensity/empty-state";
 import { Pagination } from "@/components/wensity/pagination";
+import { Select } from "@/components/wensity/select";
 import {
   Table,
   TableBody,
@@ -28,10 +31,15 @@ import {
   TableRow,
 } from "@/components/wensity/table";
 import { useRegisterEntry } from "@/hooks/entries/mutations/useRegisterEntry";
+import { useUpdateEntryWinner } from "@/hooks/entries/mutations/useUpdateEntryWinner";
 import { useEntries } from "@/hooks/entries/queries/useEntries";
-import type { RaffleEntryDetail } from "@/types/entry";
+import type { RaffleEntry, RaffleEntryDetail } from "@/types/entry";
 import { formatEntryDate, formatEntryTime } from "@/utils/format-date";
-import type { EntrySortField, SortOrder } from "@/validations/entry";
+import type {
+  EntrySortField,
+  EntryWonFilter,
+  SortOrder,
+} from "@/validations/entry";
 
 import { EntryDetailsDialog } from "./entry-details-dialog";
 import {
@@ -65,6 +73,11 @@ export function EntriesView({ printerName }: EntriesViewProps) {
   const [ticket, setTicket] = useState<TicketPopupState | null>(null);
   const [printAlert, setPrintAlert] = useState<PrintAlert | null>(null);
   const [selectedEntryId, setSelectedEntryId] = useState<number | null>(null);
+  const [wonFilter, setWonFilter] = useState<EntryWonFilter>("all");
+  const [editingEntryId, setEditingEntryId] = useState<number | null>(null);
+  const [wonDraft, setWonDraft] = useState(true);
+  const [prizeDraft, setPrizeDraft] = useState("");
+  const [winnerError, setWinnerError] = useState<string | null>(null);
   const ticketSeqRef = useRef(0);
 
   const debouncedSearch = useDebouncedValue(
@@ -73,6 +86,7 @@ export function EntriesView({ printerName }: EntriesViewProps) {
   );
 
   const registerEntry = useRegisterEntry();
+  const updateEntryWinner = useUpdateEntryWinner();
   const {
     printStatus,
     printError,
@@ -87,6 +101,7 @@ export function EntriesView({ printerName }: EntriesViewProps) {
     pageSize: PAGE_SIZE,
     sort,
     order,
+    won: wonFilter,
   });
 
   const entries = entriesQuery.data?.items ?? [];
@@ -103,11 +118,18 @@ export function EntriesView({ printerName }: EntriesViewProps) {
 
   const isScanLocked = registerEntry.isPending;
 
-  const exportHref = `/api/entries/export${
-    debouncedSearch
-      ? `?search=${encodeURIComponent(debouncedSearch)}`
-      : ""
-  }`;
+  const exportParams = new URLSearchParams();
+
+  if (debouncedSearch) {
+    exportParams.set("search", debouncedSearch);
+  }
+
+  if (wonFilter !== "all") {
+    exportParams.set("won", wonFilter);
+  }
+
+  const exportQuery = exportParams.toString();
+  const exportHref = `/api/entries/export${exportQuery ? `?${exportQuery}` : ""}`;
 
   function nextTicketSeq() {
     ticketSeqRef.current += 1;
@@ -163,7 +185,10 @@ export function EntriesView({ printerName }: EntriesViewProps) {
   }
 
   useKeyboardScan({
-    enabled: selectedEntryId === null && !isScanLocked,
+    enabled:
+      selectedEntryId === null &&
+      editingEntryId === null &&
+      !isScanLocked,
     onScan: (code) => {
       void handleScan(code);
     },
@@ -195,6 +220,49 @@ export function EntriesView({ printerName }: EntriesViewProps) {
   function clearSearch() {
     setSearchInput("");
     setPage(1);
+  }
+
+  function clearFilters() {
+    setSearchInput("");
+    setWonFilter("all");
+    setPage(1);
+  }
+
+  function startWinnerEdit(entry: RaffleEntry) {
+    setEditingEntryId(entry.id);
+    setWonDraft(true);
+    setPrizeDraft(entry.prize ?? "");
+    setWinnerError(null);
+  }
+
+  function cancelWinnerEdit() {
+    setEditingEntryId(null);
+    setWinnerError(null);
+  }
+
+  async function handleWinnerSave(entry: RaffleEntry) {
+    const prize = prizeDraft.trim();
+
+    if (wonDraft && !prize) {
+      setWinnerError("Prize is required when the employee won.");
+      return;
+    }
+
+    try {
+      await updateEntryWinner.mutateAsync({
+        id: entry.id,
+        won: wonDraft,
+        prize: wonDraft ? prize : undefined,
+      });
+      setEditingEntryId(null);
+      setWinnerError(null);
+    } catch (error) {
+      setWinnerError(
+        error instanceof Error
+          ? error.message
+          : "Unable to save the prize.",
+      );
+    }
   }
 
   return (
@@ -310,6 +378,22 @@ export function EntriesView({ printerName }: EntriesViewProps) {
                       <IconX className="size-3.5" />
                     </button>
                   ) : null}
+                </div>
+
+                <div className="w-full shrink-0 sm:w-48">
+                  <Select
+                    aria-label="Filter by win status"
+                    value={wonFilter}
+                    onValueChange={(value) => {
+                      setWonFilter(value as EntryWonFilter);
+                      setPage(1);
+                    }}
+                    options={[
+                      { value: "all", label: "All entries" },
+                      { value: "won", label: "Won" },
+                      { value: "not-won", label: "Not yet won" },
+                    ]}
+                  />
                 </div>
 
                 <p className="shrink-0 text-xs text-[var(--muted-foreground)]">
@@ -428,6 +512,7 @@ export function EntriesView({ printerName }: EntriesViewProps) {
                       <TableHead className="hidden xl:table-cell">
                         Position
                       </TableHead>
+                      <TableHead className="w-[170px]">Prize</TableHead>
                       <TableHead
                         sortable
                         sortDirection={sort === "createdAt" ? order : null}
@@ -436,7 +521,7 @@ export function EntriesView({ printerName }: EntriesViewProps) {
                       >
                         Registered
                       </TableHead>
-                      <TableHead className="w-16">
+                      <TableHead className="w-[210px]">
                         <span className="sr-only">Actions</span>
                       </TableHead>
                     </TableRow>
@@ -445,7 +530,7 @@ export function EntriesView({ printerName }: EntriesViewProps) {
                   <TableBody>
                     {isInitialLoading ? (
                       <TableRow>
-                        <TableCell colSpan={6} className="h-64 text-center">
+                        <TableCell colSpan={7} className="h-64 text-center">
                           <div className="flex flex-col items-center justify-center gap-3 py-6">
                             <span className="size-7 animate-spin rounded-full border-2 border-[var(--border-strong)] border-t-[var(--brand-red)]" />
                             <p className="text-sm text-[var(--muted-foreground)]">
@@ -456,7 +541,7 @@ export function EntriesView({ printerName }: EntriesViewProps) {
                       </TableRow>
                     ) : entries.length === 0 ? (
                       <TableRow>
-                        <TableCell colSpan={6} className="py-2">
+                        <TableCell colSpan={7} className="py-2">
                           <EmptyState
                             icon={
                               <EmptyStateIllustration>
@@ -466,16 +551,20 @@ export function EntriesView({ printerName }: EntriesViewProps) {
                             title={
                               debouncedSearch
                                 ? "No entries match your search"
-                                : "No raffle entries yet"
+                                : wonFilter === "won"
+                                  ? "No winning entries yet"
+                                  : wonFilter === "not-won"
+                                    ? "No entries without a prize yet"
+                                    : "No raffle entries yet"
                             }
                             action={
-                              debouncedSearch ? (
+                              debouncedSearch || wonFilter !== "all" ? (
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={clearSearch}
+                                  onClick={clearFilters}
                                 >
-                                  Clear search
+                                  Clear filters
                                 </Button>
                               ) : undefined
                             }
@@ -525,6 +614,71 @@ export function EntriesView({ printerName }: EntriesViewProps) {
                           </TableCell>
 
                           <TableCell>
+                            {editingEntryId === entry.id ? (
+                              <div
+                                className="space-y-2"
+                                onClick={(event) =>
+                                  event.stopPropagation()
+                                }
+                              >
+                                <label className="flex items-center gap-2 text-sm font-medium text-[var(--foreground)]">
+                                  <input
+                                    type="checkbox"
+                                    checked={wonDraft}
+                                    onChange={(event) => {
+                                      setWonDraft(event.target.checked);
+                                      setWinnerError(null);
+                                    }}
+                                    className="size-4 accent-[#d81f2a]"
+                                  />
+                                  Won a prize
+                                </label>
+                                <input
+                                  type="text"
+                                  value={prizeDraft}
+                                  disabled={!wonDraft}
+                                  maxLength={255}
+                                  autoFocus
+                                  placeholder="Prize"
+                                  aria-label="Prize"
+                                  autoComplete="off"
+                                  spellCheck={false}
+                                  onChange={(event) => {
+                                    setPrizeDraft(event.target.value);
+                                    setWinnerError(null);
+                                  }}
+                                  onKeyDown={(event) => {
+                                    if (event.key === "Enter") {
+                                      void handleWinnerSave(entry);
+                                    } else if (event.key === "Escape") {
+                                      cancelWinnerEdit();
+                                    }
+                                  }}
+                                  className="h-9 w-full min-w-[140px] rounded-[var(--primitive-radius-control)] border border-[var(--border)] bg-[var(--primitive-field-face)] px-3 text-sm text-[var(--foreground)] shadow-[var(--primitive-shadow-drop)] outline-none transition placeholder:text-[var(--primitive-text-placeholder)] focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[var(--primitive-ring)]/25 disabled:cursor-not-allowed disabled:opacity-45"
+                                />
+                                {winnerError ? (
+                                  <p className="text-xs font-medium text-[var(--primitive-destructive)]">
+                                    {winnerError}
+                                  </p>
+                                ) : null}
+                              </div>
+                            ) : entry.won ? (
+                              <div className="flex flex-col items-start gap-1.5">
+                                <Badge variant="success" size="sm">
+                                  Won
+                                </Badge>
+                                <span className="text-sm font-medium break-words text-[var(--foreground)]">
+                                  {entry.prize}
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-sm text-[var(--muted-foreground)]">
+                                —
+                              </span>
+                            )}
+                          </TableCell>
+
+                          <TableCell>
                             <div className="text-sm font-medium tabular-nums text-[var(--foreground)]">
                               {formatEntryDate(entry.createdAt)}
                             </div>
@@ -534,21 +688,65 @@ export function EntriesView({ printerName }: EntriesViewProps) {
                           </TableCell>
 
                           <TableCell className="text-right">
-                            <button
-                              type="button"
-                              aria-label={`View raffle entry ${entry.raffleNo} for ${entry.fullName}`}
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                setSelectedEntryId(entry.id);
-                              }}
-                              className="inline-flex h-8 items-center gap-1 rounded-[var(--primitive-radius-control-sm)] px-2 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--primitive-surface-hover)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primitive-ring)]"
-                            >
-                              View
-                              <IconChevronRight
-                                aria-hidden="true"
-                                className="size-3.5 transition-transform group-hover:translate-x-0.5"
-                              />
-                            </button>
+                            {editingEntryId === entry.id ? (
+                              <div
+                                className="flex items-center justify-end gap-1.5"
+                                onClick={(event) =>
+                                  event.stopPropagation()
+                                }
+                              >
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={updateEntryWinner.isPending}
+                                  onClick={cancelWinnerEdit}
+                                >
+                                  Cancel
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  loading={updateEntryWinner.isPending}
+                                  onClick={() =>
+                                    void handleWinnerSave(entry)
+                                  }
+                                >
+                                  Save
+                                </Button>
+                              </div>
+                            ) : (
+                              <div
+                                className="flex items-center justify-end gap-1"
+                                onClick={(event) =>
+                                  event.stopPropagation()
+                                }
+                              >
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => startWinnerEdit(entry)}
+                                  leftIcon={
+                                    <IconTrophy aria-hidden="true" />
+                                  }
+                                >
+                                  {entry.won ? "Edit" : "Mark won"}
+                                </Button>
+                                <button
+                                  type="button"
+                                  aria-label={`View raffle entry ${entry.raffleNo} for ${entry.fullName}`}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    setSelectedEntryId(entry.id);
+                                  }}
+                                  className="inline-flex h-8 items-center gap-1 rounded-[var(--primitive-radius-control-sm)] px-2 text-xs font-medium text-[var(--muted-foreground)] transition-colors hover:bg-[var(--primitive-surface-hover)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primitive-ring)]"
+                                >
+                                  View
+                                  <IconChevronRight
+                                    aria-hidden="true"
+                                    className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                                  />
+                                </button>
+                              </div>
+                            )}
                           </TableCell>
                         </TableRow>
                       ))

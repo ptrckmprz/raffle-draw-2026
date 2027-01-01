@@ -143,6 +143,11 @@ export function EntryDetailsDialog({
                 <DetailRow label="Department" value={data.department} />
                 <DetailRow label="Position" value={data.position} />
                 <DetailRow
+                  label="Status"
+                  value={data.won ? "Won" : "Not yet won"}
+                />
+                <DetailRow label="Prize" value={data.prize ?? ""} />
+                <DetailRow
                   label="Registered"
                   value={formatDateTime(data.createdAt)}
                 />

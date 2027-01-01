@@ -9,7 +9,6 @@ import {
 
 const PT_TO_MM = 25.4 / 72;
 
-// Approximate Helvetica Bold width, since SVG cannot measure on the server
 function measure(text: string, size: number, spacing: number): number {
   const em = [...text].reduce(
     (sum, c) => sum + (/[0-9#]/.test(c) ? 0.556 : /[ .,I]/.test(c) ? 0.3 : 0.69),
@@ -18,7 +17,6 @@ function measure(text: string, size: number, spacing: number): number {
   return (em * size + spacing * Math.max(text.length - 1, 0)) * PT_TO_MM;
 }
 
-// The viewBox is in mm, so pt values are converted
 function renderOp(op: TicketOp, key: number) {
   if (op.type === "rotated") {
     return (
@@ -68,7 +66,6 @@ function renderOp(op: TicketOp, key: number) {
   const { text, size } = fitText(op, measure);
   const spacing = (op.spacing ?? 0) * PT_TO_MM;
   const anchor = op.anchor ?? "middle";
-  // SVG adds spacing after the last letter too, so correct for it
   const shift = anchor === "middle" ? spacing / 2 : anchor === "end" ? spacing : 0;
 
   return (

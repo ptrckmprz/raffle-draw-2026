@@ -46,18 +46,6 @@ function restoreEditableValue(snapshot: EditableSnapshot): void {
   element.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-/**
- * Captures keyboard-wedge RFID scanner input globally so staff can simply tap
- * an employee ID without clicking an input.
- *
- * - When focus is on the page, any typed characters followed by Enter register
- *   the ID.
- * - When focus is inside a text field (for example the search box), only a
- *   scanner-speed sequence ending in Enter is treated as a scan; the field is
- *   restored to its previous value. Normal typing and Enter are untouched.
- * - Selects, contenteditable elements, modifier shortcuts, and IME composition
- *   are ignored.
- */
 export function useKeyboardScan({ enabled, onScan }: UseKeyboardScanOptions) {
   const onScanRef = useRef(onScan);
 
