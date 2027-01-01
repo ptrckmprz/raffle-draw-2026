@@ -101,18 +101,14 @@ export function buildTicketLayout(entry: RaffleEntry): TicketOp[] {
     text(name, center, 43.5, 14, { maxWidth: length - 8 }),
   ];
 
-  [
-    ["EMPLOYEE ID", entry.employeeId],
-    ["DEPARTMENT", entry.department],
-    ["POSITION", entry.position],
-  ].forEach(([label, value], index) => {
-    const y = 52 + index * 7.2;
-    holder.push(
-      text(label, 4, y, 7.5, { anchor: "start", spacing: 0.6 }),
-      text(value?.trim() || "—", length - 4, y, 9.5, { anchor: "end", maxWidth: length - 30 }),
-      { type: "line", x1: 4, y1: y + 2, x2: length - 4, y2: y + 2, width: 0.8 },
-    );
-  });
+  [entry.employeeId, entry.department, entry.position].forEach(
+    (value, index) => {
+      const y = 52 + index * 7.2;
+      holder.push(
+        text(value?.trim() || "—", center, y, 11, { maxWidth: length - 8 }),
+      );
+    },
+  );
 
   ops.push({ type: "rotated", x: TICKET_WIDTH_MM - EDGE, y: ENTRANCE_END + 2.5, ops: holder });
 
